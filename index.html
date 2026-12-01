@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ilm Quiz</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06130c">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--ok:#2fbf5a;--bad:#e5484d;--bg:#06130c;--card:#0c2a19;--ink:#eaf8ee;--mut:#93b89f;--line:#1f4d31;--acc:#84e53a;--accink:#06130c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06130c;--card:#0c2a19;--ink:#eaf8ee;--mut:#93b89f;--line:#1f4d31}}
+:root[data-theme="dark"]{--bg:#06130c;--card:#0c2a19;--ink:#eaf8ee;--mut:#93b89f;--line:#1f4d31}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:18px 16px 96px}
+h1{font-size:2rem;line-height:1.1;margin:8px 0 6px;font-weight:800}
+p{line-height:1.5;margin:6px 0}
+.mut{color:var(--mut);font-size:.92rem}
+.wallet{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.wallet b{font-size:1.4rem}
+.demo{font-size:.8rem;background:var(--acc);color:var(--accink);padding:3px 10px;border-radius:99px;font-weight:700}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:15px 16px;width:100%;font-weight:700;font-size:1.05rem}
+.main{background:var(--acc);color:var(--accink)}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--line);margin-top:10px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.45}
+.rules{background:var(--card);border-radius:16px;padding:6px 16px;margin:14px 0;border:2px solid var(--line)}
+.rules p{padding:8px 0;border-bottom:1px solid var(--line);margin:0}
+.rules p:last-child{border:0}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.top{display:flex;justify-content:space-between;font-weight:700}
+.timer{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:18px}
+.timer i{display:block;height:100%;background:var(--ink);width:100%}
+.q{font-size:1.35rem;font-weight:700;line-height:1.3;margin:0 0 18px;min-height:5.2rem}
+.opt{background:linear-gradient(135deg,#1f7a44,#0f4f2b);color:#fff;border:2px solid #84e53a;text-align:left;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.opt.ok{background:#84e53a;border-color:#84e53a;color:#06130c}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.big{font-size:3.4rem;margin:20px 0 0;text-align:center}
+.center{text-align:center}
+input,select{font:inherit;width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 10px}
+.hide{display:none}
+#tabs.hide{display:none}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line);z-index:5}
+#tabs{gap:4px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important}
+#tabs button{flex:1 1 0;min-width:0;min-height:60px;padding:6px 1px;font-size:.72rem;line-height:1.25;background:transparent;color:var(--ink);border:2px solid var(--line);overflow:hidden;white-space:pre-line;text-align:center;border-radius:14px}
+@media (max-width:370px){#tabs button{font-size:.62rem;letter-spacing:-.2px}}
+#tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+#quran{--qbg:var(--card);--qink:var(--ink)}#quran.day{--qbg:#fff;--qink:#111}#quran.night{--qbg:#0b0b0b;--qink:#f3f3f3}
+.qbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qbar button{width:46px;padding:10px 0;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:1.15rem}
+.qtitle{flex:1;text-align:center;font-weight:700;font-size:.95rem}
+.qbody{background:var(--qbg);color:var(--qink);border-radius:16px;padding:16px 12px;min-height:240px;border:2px solid var(--line)}
+.ar{direction:rtl;font-family:"Amiri Quran","Scheherazade New","Traditional Arabic",serif;line-height:2.2;text-align:center;font-size:var(--fs,30px);margin:6px 0}
+.tr{font-size:.95rem;line-height:1.5;opacity:.85;margin:0 0 10px}
+.ab{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.ay{cursor:pointer}.ay.bm{background:rgba(255,184,0,.25);border-radius:8px}
+.num{color:#b8860b;font-size:.7em}.nonum .num{display:none}
+.w.ok{color:#1f9d63}.w.bad{color:#d93f4c;font-weight:700}
+.w.hid{color:transparent!important;text-shadow:none!important;background:transparent!important}
+.qnav{display:flex;gap:10px;margin-top:12px}.qnav button{margin:0}
+.panel{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 24px;max-width:480px;margin:0 auto}
+.hero{text-align:center;margin:2px 0 8px}.hero svg{width:190px;max-width:62%;height:auto}
+html[dir=rtl] .opt{text-align:right}
+select.ls{margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:11px 8px;font-size:.95rem}
+.tab.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.tx{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}
+.pos{color:var(--ok);font-weight:700}
+.neg{color:var(--bad);font-weight:700}
+
+.feat{background:linear-gradient(135deg,#2e9e4f,#0d4a2b);color:#fff;border-radius:22px;padding:18px;margin:10px 0 14px}
+.feat h2{margin:4px 0 10px;font-size:1.5rem}.feat small{display:block;opacity:.8}.feat b{font-size:1.2rem}
+.frow{display:flex;justify-content:space-between;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.white{background:#fff;color:#0d4a2b}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.avatar{width:130px;height:130px;border-radius:28px;background:var(--acc);color:var(--accink);display:flex;align-items:center;justify-content:center;font-size:3rem;margin:6px auto;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.grid2 > .hide{display:none!important}
+.lcell{flex-direction:column;justify-content:center;border:2px solid var(--line);background:var(--card)}
+.grid2 > *{margin:0!important;min-height:78px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.95rem;padding:10px;border-radius:18px}
+.plan{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.plan.cur{border-color:var(--acc)}.plan p{margin:2px 0 10px}
+.codebox{display:flex;gap:10px;align-items:center;background:var(--card);border:2px dashed var(--acc);border-radius:14px;padding:10px 14px}
+.codebox b{flex:1;font-size:1.3rem;letter-spacing:2px}.codebox button{width:auto;padding:10px 14px;margin:0}
+.err{color:var(--bad)}
+.col{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.col.hide{display:none}
+.ay.cur{background:rgba(132,229,58,.25);border-radius:8px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:20px 0 10px}
+.pod{flex:1;text-align:center;min-width:0}
+.pod .av{width:62px;height:62px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin:0 auto 6px;position:relative}
+.pod.r1 .av{width:80px;height:80px;border-color:var(--acc)}
+.pod .crown{position:absolute;top:-16px;right:-8px;font-size:1.3rem}
+.pod .nm{font-weight:700;font-size:.9rem;margin:6px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pt{display:inline-block;background:var(--acc);color:var(--accink);border-radius:99px;padding:3px 10px;font-weight:700;font-size:.85rem}
+.pod .blk{background:linear-gradient(#2e9e4f,#0d4a2b);color:#fff;border-radius:12px 12px 0 0;margin-top:8px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700}
+.pod.r1 .blk{height:110px}.pod.r2 .blk{height:80px}.pod.r3 .blk{height:60px}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.lrow .rk{width:34px;font-weight:700;color:var(--mut)}
+.lrow .av2{width:42px;height:42px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--line);flex:none}
+.lrow .info{flex:1;min-width:0}.lrow .nm2{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .sub{font-size:.8rem;color:var(--mut)}
+.lrow .sc{text-align:right;font-weight:700;white-space:nowrap}.lrow .sc small{display:block;color:#1f9d63;font-weight:600}
+html,body{overscroll-behavior-y:contain}
+#tourn .rules{margin:10px 0}
+.sep{text-align:center;color:var(--mut);margin:14px 0 10px;font-size:.9rem}
+#reg input{margin:6px 0 10px}
+#updbar{position:fixed;top:0;left:0;right:0;background:var(--acc);color:var(--accink);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:20;font-weight:700}
+#updbar.hide{display:none}#updbar button{width:auto;padding:8px 14px;background:var(--accink);color:#fff;margin:0}
+.avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.avgrid button{font-size:2rem;padding:12px 0;background:var(--card);border:2px solid var(--line)}.avgrid button.on{border-color:var(--acc);background:var(--acc)}
+.lvls{display:flex;gap:6px;margin:12px 0 2px}.lvls button{padding:9px 4px;font-size:.85rem;background:var(--card);color:var(--ink);border:2px solid var(--line)}.lvls button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<div id="bkwrap" style="display:none;margin-bottom:8px"><button class="alt" id="bk" data-i="back" style="width:auto;padding:8px 14px">← Retour</button></div>
+<section id="reg" class="hide">
+<div class="hero"><svg viewBox="0 0 200 132" role="img" aria-label="Coran"><path d="M70 122L130 88M130 122L70 88" stroke="#b8860b" stroke-width="6" stroke-linecap="round"/><path d="M28 44Q64 32 100 48V94Q64 80 28 90Z" fill="#dff5e4" stroke="#84e53a" stroke-width="2"/><path d="M172 44Q136 32 100 48V94Q136 80 172 90Z" fill="#dff5e4" stroke="#84e53a" stroke-width="2"/><path d="M40 58Q64 52 90 62M40 68Q64 62 90 72M40 78Q64 72 90 82M160 58Q136 52 110 62M160 68Q136 62 110 72M160 78Q136 72 110 82" stroke="#06130c" stroke-width="2" fill="none" stroke-linecap="round"/><mask id="cm"><rect width="200" height="132" fill="#fff"/><circle cx="107" cy="16" r="10" fill="#000"/></mask><circle cx="98" cy="18" r="13" fill="#84e53a" mask="url(#cm)"/><circle cx="118" cy="13" r="2.5" fill="#84e53a"/></svg><h1 data-i="welcome">Bienvenue</h1><p data-i="sub">Crée ton compte pour jouer à Ilm Quiz.</p></div>
+<label><span data-i="lang">Langue des questions</span>
+<select id="lsel" class="ls"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option><option value="ha">Hausa</option><option value="sw" disabled>Kiswahili (bientôt)</option><option value="dje" disabled>Zarma (bientôt)</option><option value="ff" disabled>Fulfulde (bientôt)</option><option value="tr" disabled>Türkçe (bientôt)</option><option value="id" disabled>Bahasa Indonesia (bientôt)</option><option value="ur" disabled>اردو (bientôt)</option></select></label>
+<input id="eml" type="email" autocomplete="email" data-ph="emailph" placeholder="Adresse email">
+<input id="pwd" type="password" autocomplete="current-password" data-ph="pwdph" placeholder="Mot de passe">
+<button class="alt" id="elog" data-i="btnlogin">Se connecter</button>
+<button class="alt" id="esign" data-i="btnsignup">Créer un compte</button>
+<button class="alt" id="ggl" data-i="btngoogle">Continuer avec Google</button>
+<p class="mut err" id="emsg"></p>
+<div class="sep" data-i="orsep">ou</div>
+<label><span data-i="phone">Numéro de téléphone</span>
+<div style="display:flex;gap:8px"><select id="ccode" style="width:45%;margin:6px 0 10px"><option value="227">Niger +227</option><option value="221">Sénégal +221</option><option value="223">Mali +223</option><option value="226">Burkina Faso +226</option><option value="225">Côte d’Ivoire +225</option><option value="228">Togo +228</option><option value="229">Bénin +229</option><option value="234">Nigeria +234</option><option value="233">Ghana +233</option><option value="237">Cameroun +237</option><option value="235">Tchad +235</option><option value="212">Maroc +212</option><option value="213">Algérie +213</option><option value="216">Tunisie +216</option><option value="20">Égypte +20</option><option value="254">Kenya +254</option><option value="255">Tanzanie +255</option><option value="256">Ouganda +256</option><option value="250">Rwanda +250</option><option value="243">RDC +243</option><option value="242">Congo +242</option><option value="241">Gabon +241</option><option value="33">France +33</option><option value="44">Royaume-Uni +44</option><option value="966">Arabie saoudite +966</option><option value="971">Émirats +971</option><option value="90">Turquie +90</option><option value="49">Allemagne +49</option><option value="1">États-Unis / Canada +1</option></select><input id="rtel" type="tel" inputmode="tel" placeholder="Ex. 90 00 00 00" style="flex:1"></div></label>
+<input id="rinv" placeholder="Code d’invitation (facultatif)" autocapitalize="characters">
+<p class="mut err" id="rerr"></p>
+<div id="otpbox" class="hide">
+<p class="mut" id="otpmsg"></p>
+<label><span data-i="code">Code à 6 chiffres</span>
+<input id="rcode" type="text" inputmode="numeric" maxlength="6" placeholder="000000"></label>
+<button class="main" id="rok" data-i="ok">Valider le code</button>
+<button class="alt" id="rre" data-i="resend">Renvoyer le code</button>
+</div>
+<button class="main" id="rgo" data-i="getcode">Recevoir le code par SMS</button>
+
+<p class="mut center" style="margin-top:14px">Version 11.21.4 · <a href="privacy.html" style="color:inherit">Politique de confidentialité</a></p>
+</section>
+
+<section id="setup" class="hide">
+<h1 data-i="chooseP">Choisis ton profil</h1>
+<div class="avgrid" id="avgrid"></div>
+<input id="nick" maxlength="16" placeholder="Ton pseudo">
+<p class="mut err" id="nerr"></p>
+<button class="main" id="setok" data-i="cont">Continuer</button>
+</section>
+
+<section id="home" class="hide">
+<div class="htop"><div><div class="mut" data-i="welcome">Bienvenue</div><b id="hphone"></b></div><div class="chips"><span class="chip" id="hpts"></span><span class="chip" id="hplan"></span></div></div>
+<div class="lvls" id="lvls"></div>
+<div class="feat"><div>🏆 <span data-i="featured">Quiz du jour</span></div><h2 data-i="qtitle">Culture islamique</h2>
+<div class="frow"><span><small data-i="cost">Coût</small><b id="hcost"></b></span><span><small data-i="reward">Gains maximum</small><b id="hrew"></b></span></div>
+<p id="hleft" style="margin:0 0 12px"></p>
+<button class="main white" id="play" data-i="playnow">Jouer maintenant</button></div>
+<p class="mut err" id="hmsg"></p>
+<button class="alt" id="gtourn" data-i="tourn">🏅 Tournoi</button>
+<div class="rules" id="hchal" style="margin-top:12px"></div>
+</section>
+
+<section id="game" class="hide">
+<div class="top"><span id="num">Question 1/20</span><span id="tm">33 s</span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="timer"><i id="tbar"></i></div>
+<p class="q" id="q"></p>
+<button id="qspk" class="alt" style="width:auto;padding:8px 14px;margin:0 0 12px">🎙️</button><p id="spkmsg" class="mut err"></p>
+<div id="opts"></div>
+</section>
+
+<section id="end" class="hide center">
+<div class="big" id="emo"></div>
+<h1 id="etitle"></h1>
+<p id="emsg"></p>
+<button class="main" id="again" style="margin-top:16px"></button>
+<button class="alt" id="egh" data-i="gohome">Accueil</button>
+</section>
+
+<section id="help" class="hide">
+<h1 data-i="helpT">Aide</h1>
+<h3 data-i="helpfaq">Questions fréquentes</h3>
+<div id="faq"></div>
+<h3>Voix du téléphone</h3>
+<div class="rules" id="voices"></div>
+<button class="alt" id="vtest">🎙️ Tester la voix (arabe)</button>
+<p class="mut" id="vmsg" style="font-size:.85rem"></p>
+<button class="main" id="hcontact" data-i="helpcontact">Écrire au support</button>
+<p class="mut center" data-i="creator" style="margin-top:18px;font-size:.9rem">Créé par Mohamed Adamou</p>
+<p class="mut err" id="hmsg2"></p>
+<button class="alt" id="hback" data-i="gohome">Accueil</button>
+</section>
+
+<section id="tourn" class="hide">
+<h1 data-i="tournT">Défis</h1>
+<p class="mut" data-i="defiInfo"></p>
+<div id="mbstat"></div>
+<div id="dcreate" class="col">
+<input id="dstake" type="number" inputmode="numeric" min="1" max="500" value="10" placeholder="Mise (points)">
+<button class="main" id="dmake" data-i="defiCreate">Créer mon défi</button>
+</div>
+<div id="djoinwrap" class="col">
+<input id="dcode" placeholder="Code du défi" autocapitalize="characters" data-ph="defiCodeph">
+<button class="alt" id="djoin" data-i="defiJoin">Rejoindre</button>
+</div>
+<button class="main hide" id="dstart" data-i="defiStart">Lancer le défi</button>
+<button class="alt hide" id="dinvite" data-i="defiInvite">Inviter avec le code</button>
+<button class="main hide" id="mbgo" data-i="mbGo">Jouer</button>
+<p class="mut err" id="tmsg"></p>
+<h3 data-i="defiRank">Joueurs</h3>
+<div id="tlb"></div>
+<button class="alt" id="tback" data-i="gohome">Accueil</button>
+</section>
+
+<section id="dua" class="hide">
+<h1 data-i="duaT">Du'a</h1>
+<div style="display:flex;gap:8px;margin:8px 0 12px">
+<button class="main" id="duaTabA" style="width:auto;flex:1">🤲 Du'a</button>
+<button class="alt" id="duaTabB" style="width:auto;flex:1">🔤 Alphabet arabe</button>
+</div>
+<div id="duaBox"></div>
+<div id="alphaBox" class="hide"></div>
+</section>
+
+<section id="board" class="hide">
+<h1 data-i="boardT">Classement</h1>
+<div id="lb"></div>
+<p class="mut" style="font-size:.85rem" data-i="boardnote"></p>
+</section>
+
+<section id="quran" class="hide">
+<div class="qbar"><button id="qmenu" aria-label="Menu">☰</button><div id="qt" class="qtitle">…</div><button id="qsearch" aria-label="Search">🔍</button><button id="qrec" aria-label="Réciter">🎤</button><button id="qread" aria-label="Lire" style="width:40px;padding:10px 0">🎙️</button><button id="qgear" aria-label="Settings">⚙</button></div>
+<div id="qbody" class="qbody"></div>
+<p id="qstat" class="mut center" style="font-size:.85rem;min-height:1.2em"></p>
+<div class="qnav"><button id="qprev" class="alt" data-i="prev">← Précédente</button><button id="qnext" class="alt" data-i="next">Suivante →</button></div>
+<a id="qsite" href="https://alafasy.co" target="_blank" rel="noopener" style="display:block;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--acc);color:var(--ink);font-weight:700;text-decoration:none;margin:10px 0">🌐 Écouter sur le site officiel d’Alafasy</a>
+<div id="vset" class="rules" style="margin-top:10px"><p class="mut" data-i="speedT" style="margin:0 0 6px">Vitesse de lecture</p><div id="spd" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+<button class="alt" id="qmemo" data-i="memo" style="margin-top:10px">🧠 Mémoriser ce verset</button>
+<div id="memopanel" class="hide" style="margin-top:10px"><div class="col"><button class="alt" id="mEcoute" data-i="memoEcoute">🔊 Écouter</button><button class="alt" id="mRecite" data-i="memoRecite">🎤 Réciter</button><button class="alt" id="mTest" data-i="memoTest">❓ Tester</button><button class="alt" id="mClose" data-i="memoClose">Fermer</button><p class="mut" id="mstat" style="font-size:.9rem"></p></div></div>
+<div id="qlist" class="panel hide"><button class="alt" id="qlclose" data-i="close">Fermer</button>
+<input id="qfilter" placeholder="Rechercher une sourate" style="margin-top:12px">
+<h3 data-i="bms">Signets</h3><div id="qbm"></div><div id="qsl"></div></div>
+<div id="qset" class="panel hide"><button class="alt" id="qsclose" data-i="close">Fermer</button><h2 data-i="setT">Réglages</h2>
+<label><span data-i="fsz">Taille du texte</span><input id="fsz" type="range" min="20" max="52" step="2" value="30"></label>
+<label><span data-i="thm">Thème</span><select id="qtheme"><option value="auto" data-i="auto">Auto</option><option value="day" data-i="day">Jour</option><option value="night" data-i="night">Nuit</option></select></label>
+<label><span data-i="trl">Traduction</span><select id="qtr"></select></label>
+<label style="display:flex;gap:10px;align-items:center"><input id="qnum" type="checkbox" style="width:auto;margin:0" checked><span data-i="nums">Numéros des versets</span></label>
+<p class="mut" style="font-size:.8rem;margin-top:16px">Source du texte : Al Quran Cloud (quran-uthmani).</p></div>
+</section>
+
+<section id="prof" class="hide">
+<div class="avatar" id="pav">👤</div>
+<h2 id="pph" class="center" style="margin:4px 0"></h2>
+<p class="center"><span class="chip" id="pplan2"></span> <span class="chip" id="ppts"></span></p>
+<div class="grid2">
+<button class="alt" id="pedit" data-i="editP">Modifier le profil</button>
+<button class="alt" id="notifbtn" data-i="notifon">🔔 Activer les notifications</button>
+<label class="alt" style="display:block;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);cursor:pointer;margin-top:10px" data-i="photo">📷 Ma photo de profil<input id="pfile" type="file" accept="image/*" style="display:none"></label>
+<button class="alt" id="prm" data-i="rmphoto">Retirer ma photo</button>
+<div class="lcell"><span class="mut" data-i="lang" style="font-size:.85rem">Langue</span><select id="lsel2" class="ls" style="margin:6px 0 0;width:100%"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option><option value="ha">Hausa</option><option value="sw" disabled>Kiswahili (bientôt)</option><option value="dje" disabled>Zarma (bientôt)</option><option value="ff" disabled>Fulfulde (bientôt)</option><option value="tr" disabled>Türkçe (bientôt)</option><option value="id" disabled>Bahasa Indonesia (bientôt)</option><option value="ur" disabled>اردو (bientôt)</option></select></div>
+</div>
+<h3 data-i="lvlT">Niveau</h3>
+<div id="lvlbox" class="rules"></div>
+<h3 data-i="badgesT">Réussites</h3>
+<div id="badges"></div>
+<button class="alt" id="helpbtn" data-i="helpT">Aide</button>
+<h3 data-i="mycode">Mon code d’invitation</h3>
+<div class="codebox"><b id="pcode"></b><button class="alt" id="pcopy" data-i="copy">Copier</button><button class="main" id="pshare" data-i="share">Inviter</button></div>
+<p class="mut" data-i="refinfo"></p>
+<h3 data-i="plan">Mon compte</h3>
+<div id="plans"></div>
+<p class="mut" style="font-size:.85rem" data-i="paynote"></p>
+<h3 data-i="stats">Statistiques</h3>
+<div class="rules" id="pst"></div>
+
+<h3 data-i="hist">Historique</h3>
+<div class="rules" id="hist"></div>
+<p class="center mut" style="font-size:.85rem"><a href="privacy.html" style="color:inherit">Politique de confidentialité</a></p>
+<button class="alt" id="rst" data-i="out">Se déconnecter</button>
+</section>
+</main>
+<div id="updbar" class="hide"><span data-i="updmsg">Nouvelle version disponible</span><button id="updgo" data-i="updbtn">Mettre à jour</button></div>
+<div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;align-items:center;justify-content:center;padding:20px"><div style="background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;max-width:320px;width:100%;text-align:center"><p id="dlgq" style="font-size:1.1rem;font-weight:700;line-height:1.4"></p><button class="main" id="dlgyes" data-i="yes">Oui</button><button class="alt" id="dlgno" data-i="no">Non</button></div></div>
+<button id="fhelp" aria-label="Aide" style="position:fixed;right:12px;bottom:96px;z-index:40;width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:var(--accink);font-size:1.5rem;box-shadow:0 4px 14px rgba(0,0,0,.4);touch-action:none">❓</button>
+<nav id="tabs" class="hide"><button id="th" data-i="tabhome">🏠 Accueil</button><button id="tb" data-i="tabboard">🏆 Classement</button><button id="tk" data-i="tabquran">📖 Coran</button><button id="tdu" data-i="tabdua">🤲 Du'a</button><button id="tp" data-i="tabprof">👤 Profil</button></nav>
+<script>
+var UI={"fr": {"welcome": "Bienvenue", "sub": "Crée ton compte pour jouer à Ilm Quiz.", "lang": "Langue des questions", "phone": "Numéro de téléphone", "age": "J’ai 18 ans ou plus", "getcode": "Recevoir le code par SMS", "code": "Code à 6 chiffres", "ok": "Valider le code", "resend": "Renvoyer le code", "demo": "Mode démo", "real": "Argent réel 🔒", "play": "Jouer pour 50 F", "dep": "Déposer de l’argent", "wd": "Retirer mon argent", "out": "Se déconnecter", "q": "Question", "otp": "Mode démo : aucun SMS n’est envoyé. Ton code est", "e1": "Entre un numéro valide.", "e2": "Le jeu est réservé aux 18 ans et plus.", "e3": "Code incorrect.", "tabquiz": "🎯 Quiz", "tabquran": "📖\nCoran", "prev": "← Précédente", "next": "Suivante →", "setT": "Réglages", "fsz": "Taille du texte", "thm": "Thème", "auto": "Auto", "day": "Jour", "night": "Nuit", "trl": "Traduction", "none": "Aucune", "nums": "Numéros des versets", "bms": "Signets", "find": "Rechercher une sourate", "close": "Fermer", "offline": "Connexion internet nécessaire pour charger le Coran.", "loading": "Chargement…", "tabhome": "🏠\nAccueil", "tabboard": "🏆\nClassement", "tabprof": "👤\nProfil", "pts": "points", "featured": "Quiz du jour", "qtitle": "Culture islamique", "cost": "Coût", "reward": "Gains maximum", "left": "Parties restantes aujourd’hui", "playnow": "Jouer maintenant", "nopts": "Points insuffisants. Invite un ami pour gagner 33 points.", "limit": "Limite de parties atteinte aujourd’hui. Passe au compte Moyen ou Premium.", "invite": "Code d’invitation (facultatif)", "badinv": "Code d’invitation invalide.", "boardT": "Classement", "boardnote": "Classement de tous les joueurs, par points. Les numéros de téléphone ne sont jamais affichés.", "wins": "victoires", "profT": "Profil", "free": "Gratuit", "mid": "Moyen", "prem": "Premium", "unl": "Parties illimitées", "perday": "parties par jour", "cur": "Actuel", "choose": "Choisir", "plan": "Mon compte", "paynote": "Paiement simulé : aucun argent n’est prélevé.", "mycode": "Mon code d’invitation", "copy": "Copier", "copied": "Copié !", "share": "Inviter", "refinfo": "Invite un ami : vous gagnez chacun 33 points.", "shr": "Rejoins-moi sur Ilm Quiz ! Mon code d’invitation :", "stats": "Statistiques", "played": "Parties", "won": "Victoires", "best": "Meilleur score", "hist": "Historique", "again": "Rejouer (7 points)", "gohome": "Accueil", "lost": "Perdu", "won20": "20/20 ! Bravo", "result": "Bonnes réponses", "tx_gift": "Bonus de bienvenue", "tx_ref": "Parrainage", "tx_game": "Partie", "tx_res": "Résultat", "tx_plan": "Compte", "lvall": "Tous", "lve": "Facile", "lvm": "Moyen", "lvh": "Difficile", "chooseP": "Choisis ton profil", "nickph": "Ton pseudo", "cont": "Continuer", "editP": "Modifier le profil", "nickerr": "Entre un pseudo de 2 à 16 caractères.", "permonth": "/ mois", "updmsg": "Nouvelle version disponible", "updbtn": "Mettre à jour", "neterr": "Problème de connexion. Réessaie.", "smserr": "Impossible d’envoyer le code. Vérifie ta connexion internet et réessaie.", "soon": "Bientôt", "testnote": "", "otpsent": "Un code à 6 chiffres a été envoyé à", "orsep": "ou", "btnlogin": "Se connecter", "btnsignup": "Créer un compte", "btngoogle": "Continuer avec Google", "mailsent": "Vérifie ta boîte mail, clique sur le lien de confirmation, puis connecte-toi.", "pwdshort": "Mot de passe trop court (6 caractères minimum).", "emailerr": "Adresse email invalide.", "loginerr": "Email ou mot de passe incorrect.", "emailph": "Adresse email", "pwdph": "Mot de passe (6 caractères minimum)", "recnosup": "Reconnaissance vocale indisponible. Utilise Chrome sur Android et autorise le micro.", "recdenied": "Micro refusé. Autorise-le dans les réglages du téléphone.", "recgo": "Récite le verset. Commence par le premier mot.", "recretry": "Mot en rouge : répète-le.", "recdone": "Bravo, tu as récité tout le passage !", "nospk": "Lecture vocale indisponible sur ce téléphone pour cette langue.", "bmset": "Signet ajouté ou retiré", "sup": "Niveau supérieur", "d_free": "3 parties par jour", "d_mid": "10 parties par jour, sans tournoi", "d_prem": "Parties illimitées et tournois", "d_sup": "Parties illimitées, tournois et avantages", "tourn": "⚔️ Défis", "tournT": "Défis", "tournInfo": "Défi entre 2, 4 ou 8 joueurs. Crée une salle et envoie le code à tes amis. Gagnants : 100, 50 et 25 points. Chaque jour, gratuit.", "tournLocked": "Réservé aux comptes Premium et Niveau supérieur.", "tournJoin": "Entrer au tournoi (gratuit)", "tournPlay": "Continuer le tournoi", "tournEnds": "Fin du tournoi", "tournScore": "Mon score", "tournRank": "Classement du tournoi", "tournDone": "Tournoi terminé pour toi. Merci pour ta participation.", "tournClosed": "Ce tournoi est terminé.", "back": "← Retour", "exitq": "Voulez-vous quitter cette application ?", "yes": "Oui", "no": "Non", "gamequit": "Quitter la partie ? Elle sera perdue.", "exitclose": "Ferme l’application depuis les applications récentes.", "tournNext": "Prochain tournoi", "notifon": "🔔 Activer les notifications", "notifdone": "🔔 Notifications activées", "notifno": "Notifications refusées dans les réglages du téléphone.", "notifunsup": "Notifications non disponibles sur ce téléphone.", "notifok": "Les notifications sont activées.", "notifTourn": "Le tournoi est ouvert : entre et joue !", "podTxt": "victoires", "photo": "📷 Ma photo de profil", "rmphoto": "Retirer ma photo", "helpT": "Aide", "helpfaq": "Questions fréquentes", "helpcontact": "Écrire au support", "helpnocontact": "Adresse de contact à compléter dans l’application.", "noarvoice": "Aucune voix arabe sur ce téléphone. Installe une voix arabe dans les réglages de synthèse vocale (Google), puis réessaie.", "q1": "Comment m’inscrire ?", "a1": "Choisis ta langue, puis entre ton email et un mot de passe, ou ton numéro de téléphone et le code reçu par SMS.", "q2": "Pourquoi je perds des points ?", "a2": "Une partie coûte 7 points. Dans un tournoi, chaque question sans réponse fait perdre 1 point.", "q3": "Comment avoir Premium ou Niveau supérieur ?", "a3": "Les abonnements seront disponibles sur Google Play. Les tournois sont réservés à Premium et Niveau supérieur.", "q4": "Comment inviter un ami ?", "a4": "Va dans Profil et appuie sur Inviter. Vous gagnez chacun 33 points.", "q5": "Le 🎙️ ne lit pas en arabe ?", "a5": "Il faut une voix arabe sur ton téléphone : Paramètres, Synthèse vocale, Google, puis Langues.", "q6": "Comment changer ma photo ?", "a6": "Va dans Profil et appuie sur « Ma photo de profil ».", "q7": "Comment supprimer mon compte ?", "a7": "Écris-nous avec le bouton « Écrire au support » : nous effacerons ton compte et tes données.", "creator": "Créé par Mohamed Adamou", "mbCode": "Code de la salle", "mbPlayers": "Joueurs", "mbStatus": "Statut", "mbWait": "En attente des autres joueurs. Partage le code.", "mbJoin": "Rejoindre la salle", "mbGo": "Jouer", "mbCodeph": "Code de la salle (ex. MBZ7K2)", "mbCreate": "Créer une salle", "mbAlready": "Tu es déjà dans une salle aujourd’hui.", "mbRoomNotFound": "Code introuvable.", "mbClosed": "Cette salle n’est plus ouverte.", "mbJoined": "Tu es déjà dans cette salle.", "mbFull": "Cette salle est complète.", "mbNotReady": "La salle n’a pas encore commencé.", "mbRank": "Classement de la salle", "defiInfo": "Crée ton défi avec une mise en points, invite tes amis avec le code. Les gagnants se partagent la cagnotte. Un seul défi à la fois.", "defiCreate": "Créer mon défi", "defiJoin": "Rejoindre", "defiStart": "Lancer le défi", "defiInvite": "Inviter avec le code", "defiWait": "En attente d’au moins 2 joueurs. Partage le code.", "defiCode": "Code du défi", "defiStake2": "Mise", "defiPot": "Cagnotte", "defiRank": "Joueurs", "defiCodeph": "Code du défi", "defiAlready": "Tu participes déjà à un défi.", "defiNoPoints": "Points insuffisants pour cette mise.", "defiNotFound": "Code introuvable.", "defiClosed": "Ce défi n’est plus ouvert.", "defiFull": "Ce défi est complet (8 joueurs).", "defiMin": "Il faut au moins 2 joueurs pour lancer.", "defiOnlyCreator": "Seul le créateur peut lancer le défi.", "defiBadStake": "Mise entre 1 et 500 points.", "notifupd": "Disponible après mise à jour de l’application", "memo": "🧠 Mémoriser ce verset", "memoEcoute": "🔊 Écouter", "memoRecite": "🎤 Réciter", "memoTest": "❓ Tester", "memoClose": "Fermer", "memoStart": "Écoute, puis récite le verset. Teste-toi ensuite.", "memoNone": "Aucun verset à mémoriser ici.", "memoOk": "Bravo, verset mémorisé !", "memoTestTxt": "Le texte est caché : récite de mémoire.", "streakTxt": "jours de suite", "chalTitle": "Défi du jour", "chalBtn": "Valider le défi (+5 points)", "chalDoneTxt": "Défi du jour validé ✓", "chalOk": "Défi validé : +5 points !", "chalNot": "Le défi n’est pas encore accompli aujourd’hui.", "badgesT": "Réussites", "b_first": "Premier quiz", "b_perfect": "Parfait 20/20", "b_determined": "Déterminé : 7 jours de suite", "b_gentle": "Lecteur doux : 5 jours de lecture", "b_memo": "Mémorisateur : 3 jours", "audioErr": "Récitation impossible à charger : vérifie ta connexion internet.", "lvlT": "Niveau", "lvlXp": "points gagnés", "lvlNext": "Prochain niveau à", "lvlGifts": "Cadeaux de niveau", "lvlGift": "Cadeau du niveau", "lvlNew": "🎁 Nouveau niveau ! Cadeau reçu :", "stopT": "⏹ Arrêter", "playT": "▶︎ Lire le Coran", "voiceT": "Voix de lecture", "speedT": "Vitesse de lecture", "noVoice": "Aucune voix arabe installée sur ce téléphone", "tabdua": "🤲\nDu'a", "duaT": "Du'a", "audioMissing": "Enregistrement absent pour ce passage. Ajoute le fichier audio."}, "en": {"welcome": "Welcome", "sub": "Create your account to play Ilm Quiz.", "lang": "Question language", "phone": "Phone number", "age": "I am 18 or older", "getcode": "Get the code by SMS", "code": "6-digit code", "ok": "Confirm the code", "resend": "Resend the code", "demo": "Demo mode", "real": "Real money 🔒", "play": "Play for 50 F", "dep": "Deposit money", "wd": "Withdraw my money", "out": "Log out", "q": "Question", "otp": "Demo mode: no SMS is sent. Your code is", "e1": "Enter a valid number.", "e2": "The game is for ages 18 and over.", "e3": "Incorrect code.", "tabquiz": "🎯 Quiz", "tabquran": "📖\nQuran", "prev": "← Previous", "next": "Next →", "setT": "Settings", "fsz": "Text size", "thm": "Theme", "auto": "Auto", "day": "Day", "night": "Night", "trl": "Translation", "none": "None", "nums": "Verse numbers", "bms": "Bookmarks", "find": "Search a surah", "close": "Close", "offline": "Internet connection needed to load the Quran.", "loading": "Loading…", "tabhome": "🏠\nHome", "tabboard": "🏆\nRanking", "tabprof": "👤\nProfile", "pts": "points", "featured": "Quiz of the day", "qtitle": "Islamic knowledge", "cost": "Cost", "reward": "Max reward", "left": "Games left today", "playnow": "Play now", "nopts": "Not enough points. Invite a friend to earn 33 points.", "limit": "Daily game limit reached. Upgrade to Medium or Premium.", "invite": "Invitation code (optional)", "badinv": "Invalid invitation code.", "boardT": "Leaderboard", "boardnote": "Ranking of all players, by points. Phone numbers are never shown.", "wins": "wins", "profT": "Profile", "free": "Free", "mid": "Medium", "prem": "Premium", "unl": "Unlimited games", "perday": "games per day", "cur": "Current", "choose": "Choose", "plan": "My account", "paynote": "Simulated payment: no money is charged.", "mycode": "My invitation code", "copy": "Copy", "copied": "Copied!", "share": "Invite", "refinfo": "Invite a friend: you each earn 33 points.", "shr": "Join me on Ilm Quiz! My invitation code:", "stats": "Statistics", "played": "Games", "won": "Wins", "best": "Best score", "hist": "History", "again": "Play again (7 points)", "gohome": "Home", "lost": "Lost", "won20": "20/20! Well done", "result": "Correct answers", "tx_gift": "Welcome bonus", "tx_ref": "Referral", "tx_game": "Game", "tx_res": "Result", "tx_plan": "Account", "lvall": "All", "lve": "Easy", "lvm": "Medium", "lvh": "Hard", "chooseP": "Choose your profile", "nickph": "Your nickname", "cont": "Continue", "editP": "Edit profile", "nickerr": "Enter a nickname of 2 to 16 characters.", "permonth": "/ month", "updmsg": "New version available", "updbtn": "Update", "neterr": "Connection problem. Try again.", "smserr": "Could not send the code. Check your internet connection and try again.", "soon": "Soon", "testnote": "", "otpsent": "A 6-digit code was sent to", "orsep": "or", "btnlogin": "Log in", "btnsignup": "Create account", "btngoogle": "Continue with Google", "mailsent": "Check your inbox, click the confirmation link, then log in.", "pwdshort": "Password too short (6 characters minimum).", "emailerr": "Invalid email address.", "loginerr": "Wrong email or password.", "emailph": "Email address", "pwdph": "Password (6 characters minimum)", "recnosup": "Voice recognition unavailable. Use Chrome on Android and allow the microphone.", "recdenied": "Microphone refused. Allow it in your phone settings.", "recgo": "Recite the verse. Start with the first word.", "recretry": "Red word: repeat it.", "recdone": "Well done, you recited the whole passage!", "nospk": "Voice reading is not available on this phone for this language.", "bmset": "Bookmark added or removed", "sup": "Higher level", "d_free": "3 games per day", "d_mid": "10 games per day, no tournament", "d_prem": "Unlimited games and tournaments", "d_sup": "Unlimited games, tournaments and perks", "tourn": "⚔️ Challenges", "tournT": "Challenges", "tournInfo": "Challenge between 2, 4 or 8 players. Create a room and send the code to your friends. Winners: 100, 50 and 25 points. Every day, free.", "tournLocked": "For Premium and Higher level accounts only.", "tournJoin": "Enter the tournament (free)", "tournPlay": "Continue the tournament", "tournEnds": "Tournament ends", "tournScore": "My score", "tournRank": "Tournament ranking", "tournDone": "Tournament finished for you. Thanks for taking part.", "tournClosed": "This tournament is over.", "back": "← Back", "exitq": "Do you want to leave this application?", "yes": "Yes", "no": "No", "gamequit": "Leave the game? It will be lost.", "exitclose": "Close the app from your recent apps.", "tournNext": "Next tournament", "notifon": "🔔 Enable notifications", "notifdone": "🔔 Notifications enabled", "notifno": "Notifications refused in your phone settings.", "notifunsup": "Notifications not available on this phone.", "notifok": "Notifications are enabled.", "notifTourn": "The tournament is open: join and play!", "podTxt": "wins", "photo": "📷 My profile photo", "rmphoto": "Remove my photo", "helpT": "Help", "helpfaq": "Frequently asked questions", "helpcontact": "Contact support", "helpnocontact": "Contact address to be set in the app.", "noarvoice": "No Arabic voice on this phone. Install an Arabic voice in the text-to-speech settings (Google), then try again.", "q1": "How do I sign up?", "a1": "Choose your language, then enter your email and a password, or your phone number and the SMS code.", "q2": "Why do I lose points?", "a2": "A game costs 7 points. In a tournament, each unanswered question costs 1 point.", "q3": "How do I get Premium or Higher level?", "a3": "Subscriptions will be available on Google Play. Tournaments are for Premium and Higher level accounts.", "q4": "How do I invite a friend?", "a4": "Go to Profile and tap Invite. You each earn 33 points.", "q5": "The 🎙️ does not read in Arabic?", "a5": "Your phone needs an Arabic voice: Settings, Text-to-speech, Google, then Languages.", "q6": "How do I change my photo?", "a6": "Go to Profile and tap “My profile photo”.", "q7": "How do I delete my account?", "a7": "Write to us with the “Contact support” button: we will delete your account and data.", "creator": "Created by Mohamed Adamou", "mbCode": "Room code", "mbPlayers": "Players", "mbStatus": "Status", "mbWait": "Waiting for the other players. Share the code.", "mbJoin": "Join the room", "mbGo": "Play", "mbCodeph": "Room code (e.g. MBZ7K2)", "mbCreate": "Create a room", "mbAlready": "You are already in a room today.", "mbRoomNotFound": "Code not found.", "mbClosed": "This room is no longer open.", "mbJoined": "You are already in this room.", "mbFull": "This room is full.", "mbNotReady": "The room has not started yet.", "mbRank": "Room ranking", "defiInfo": "Create your challenge with a stake in points, invite friends with the code. Winners share the pot. One challenge at a time.", "defiCreate": "Create my challenge", "defiJoin": "Join", "defiStart": "Start the challenge", "defiInvite": "Invite with the code", "defiWait": "Waiting for at least 2 players. Share the code.", "defiCode": "Challenge code", "defiStake2": "Stake", "defiPot": "Pot", "defiRank": "Players", "defiCodeph": "Challenge code", "defiAlready": "You are already in a challenge.", "defiNoPoints": "Not enough points for this stake.", "defiNotFound": "Code not found.", "defiClosed": "This challenge is no longer open.", "defiFull": "This challenge is full (8 players).", "defiMin": "At least 2 players are needed to start.", "defiOnlyCreator": "Only the creator can start the challenge.", "defiBadStake": "Stake between 1 and 500 points.", "notifupd": "Available after updating the app", "memo": "🧠 Memorize this verse", "memoEcoute": "🔊 Listen", "memoRecite": "🎤 Recite", "memoTest": "❓ Test", "memoClose": "Close", "memoStart": "Listen, then recite the verse. Then test yourself.", "memoNone": "No verse to memorize here.", "memoOk": "Well done, verse memorized!", "memoTestTxt": "The text is hidden: recite from memory.", "streakTxt": "days in a row", "chalTitle": "Daily challenge", "chalBtn": "Claim the challenge (+5 points)", "chalDoneTxt": "Daily challenge claimed ✓", "chalOk": "Challenge claimed: +5 points!", "chalNot": "The challenge is not done yet today.", "badgesT": "Achievements", "b_first": "First quiz", "b_perfect": "Perfect 20/20", "b_determined": "Determined: 7 days in a row", "b_gentle": "Gentle reader: 5 reading days", "b_memo": "Memorizer: 3 days", "audioErr": "Recitation could not load: check your internet connection.", "lvlT": "Level", "lvlXp": "points earned", "lvlNext": "Next level at", "lvlGifts": "Level gifts", "lvlGift": "Gift for level", "lvlNew": "🎁 New level! Gift received:", "stopT": "⏹ Stop", "playT": "▶︎ Read the Quran", "voiceT": "Reading voice", "speedT": "Reading speed", "noVoice": "No Arabic voice installed on this phone", "tabdua": "🤲\nDu'a", "duaT": "Du'a", "audioMissing": "Recording missing for this passage. Add the audio file."}, "ar": {"welcome": "مرحبًا بك", "sub": "أنشئ حسابك للعب Ilm Quiz.", "lang": "لغة الأسئلة", "phone": "رقم الهاتف", "age": "عمري 18 سنة أو أكثر", "getcode": "استلام الرمز برسالة نصية", "code": "الرمز المكوّن من 6 أرقام", "ok": "تأكيد الرمز", "resend": "إعادة إرسال الرمز", "demo": "الوضع التجريبي", "real": "مال حقيقي 🔒", "play": "العب مقابل 50 فرنك", "dep": "إيداع المال", "wd": "سحب أموالي", "out": "تسجيل الخروج", "q": "السؤال", "otp": "الوضع التجريبي: لا تُرسل رسالة. رمزك هو", "e1": "أدخل رقمًا صحيحًا.", "e2": "اللعبة لمن هم 18 سنة فأكثر.", "e3": "الرمز غير صحيح.", "tabquiz": "🎯 الاختبار", "tabquran": "📖\nالقرآن", "prev": "→ السابقة", "next": "التالية ←", "setT": "الإعدادات", "fsz": "حجم الخط", "thm": "المظهر", "auto": "تلقائي", "day": "نهاري", "night": "ليلي", "trl": "الترجمة", "none": "بدون", "nums": "أرقام الآيات", "bms": "العلامات", "find": "ابحث عن سورة", "close": "إغلاق", "offline": "يلزم الاتصال بالإنترنت لتحميل القرآن.", "loading": "جارٍ التحميل…", "tabhome": "🏠\nالرئيسية", "tabboard": "🏆\nالترتيب", "tabprof": "👤\nالملف", "pts": "نقطة", "featured": "اختبار اليوم", "qtitle": "الثقافة الإسلامية", "cost": "التكلفة", "reward": "أقصى مكافأة", "left": "المحاولات المتبقية اليوم", "playnow": "العب الآن", "nopts": "نقاطك غير كافية. ادعُ صديقًا لتكسب 33 نقطة.", "limit": "بلغت الحد اليومي للعب. انتقل إلى الحساب المتوسط أو المميز.", "invite": "رمز الدعوة (اختياري)", "badinv": "رمز الدعوة غير صحيح.", "boardT": "الترتيب", "boardnote": "ترتيب جميع اللاعبين حسب النقاط. لا تُعرض أرقام الهواتف أبدًا.", "wins": "انتصارات", "profT": "الملف الشخصي", "free": "مجاني", "mid": "متوسط", "prem": "مميز", "unl": "ألعاب غير محدودة", "perday": "ألعاب يوميًا", "cur": "الحالي", "choose": "اختر", "plan": "حسابي", "paynote": "دفع تجريبي: لا يُخصم أي مبلغ.", "mycode": "رمز دعوتي", "copy": "نسخ", "copied": "تم النسخ!", "share": "دعوة", "refinfo": "ادعُ صديقًا: يربح كل منكما 33 نقطة.", "shr": "انضم إليّ في Ilm Quiz! رمز دعوتي:", "stats": "الإحصائيات", "played": "الألعاب", "won": "الانتصارات", "best": "أفضل نتيجة", "hist": "السجل", "again": "العب مجددًا (7 نقاط)", "gohome": "الرئيسية", "lost": "خسرت", "won20": "20/20! أحسنت", "result": "الإجابات الصحيحة", "tx_gift": "هدية الترحيب", "tx_ref": "دعوة", "tx_game": "لعبة", "tx_res": "النتيجة", "tx_plan": "الحساب", "lvall": "الكل", "lve": "سهل", "lvm": "متوسط", "lvh": "صعب", "chooseP": "اختر ملفك الشخصي", "nickph": "اسمك المستعار", "cont": "متابعة", "editP": "تعديل الملف", "nickerr": "أدخل اسمًا من 2 إلى 16 حرفًا.", "permonth": "/ شهريًا", "updmsg": "يتوفر إصدار جديد", "updbtn": "تحديث", "neterr": "مشكلة في الاتصال. حاول مجددًا.", "smserr": "تعذّر إرسال الرمز. تحقق من اتصال الإنترنت وحاول مجددًا.", "soon": "قريبًا", "testnote": "", "otpsent": "تم إرسال رمز من 6 أرقام إلى", "orsep": "أو", "btnlogin": "تسجيل الدخول", "btnsignup": "إنشاء حساب", "btngoogle": "المتابعة باستخدام Google", "mailsent": "تحقق من بريدك واضغط على رابط التأكيد، ثم سجّل الدخول.", "pwdshort": "كلمة المرور قصيرة (6 أحرف على الأقل).", "emailerr": "بريد إلكتروني غير صحيح.", "loginerr": "البريد أو كلمة المرور غير صحيحة.", "emailph": "البريد الإلكتروني", "pwdph": "كلمة المرور (6 أحرف على الأقل)", "recnosup": "التعرف على الصوت غير متاح. استخدم Chrome على أندرويد وفعّل الميكروفون.", "recdenied": "تم رفض الميكروفون. فعّله من إعدادات الهاتف.", "recgo": "اقرأ الآية. ابدأ بالكلمة الأولى.", "recretry": "الكلمة باللون الأحمر: أعد قراءتها.", "recdone": "أحسنت، أتممت قراءة المقطع كله!", "nospk": "القراءة الصوتية غير متاحة لهذه اللغة على هذا الهاتف.", "bmset": "تمت إضافة العلامة أو إزالتها", "sup": "المستوى الأعلى", "d_free": "3 ألعاب يوميًا", "d_mid": "10 ألعاب يوميًا، بدون بطولة", "d_prem": "ألعاب غير محدودة وبطولات", "d_sup": "ألعاب غير محدودة وبطولات ومزايا", "tourn": "⚔️ التحديات", "tournT": "التحديات", "tournInfo": "تحدٍّ بين 2 أو 4 أو 8 لاعبين. أنشئ غرفة وأرسل الرمز لأصدقائك. الفائزون: 100 و50 و25 نقطة. كل يوم، مجانًا.", "tournLocked": "خاصة بحسابي المميز والمستوى الأعلى.", "tournJoin": "الدخول إلى البطولة (مجانًا)", "tournPlay": "متابعة البطولة", "tournEnds": "تنتهي البطولة", "tournScore": "نتيجتي", "tournRank": "ترتيب البطولة", "tournDone": "انتهت البطولة بالنسبة لك. شكرًا لمشاركتك.", "tournClosed": "هذه البطولة انتهت.", "back": "→ رجوع", "exitq": "هل تريد مغادرة هذا التطبيق؟", "yes": "نعم", "no": "لا", "gamequit": "مغادرة اللعبة؟ ستُحسب خسارة.", "exitclose": "أغلق التطبيق من التطبيقات الأخيرة.", "tournNext": "البطولة القادمة", "notifon": "🔔 تفعيل الإشعارات", "notifdone": "🔔 الإشعارات مفعّلة", "notifno": "الإشعارات مرفوضة في إعدادات الهاتف.", "notifunsup": "الإشعارات غير متاحة على هذا الهاتف.", "notifok": "تم تفعيل الإشعارات.", "notifTourn": "البطولة مفتوحة: ادخل والعب!", "podTxt": "انتصارات", "photo": "📷 صورتي الشخصية", "rmphoto": "حذف صورتي", "creator": "من إعداد Mohamed Adamou", "mbCode": "رمز الغرفة", "mbPlayers": "اللاعبون", "mbStatus": "الحالة", "mbWait": "في انتظار بقية اللاعبين. شارك الرمز.", "mbJoin": "الدخول إلى الغرفة", "mbGo": "العب", "mbCodeph": "رمز الغرفة (مثال MBZ7K2)", "mbCreate": "إنشاء غرفة", "mbAlready": "أنت في غرفة اليوم بالفعل.", "mbRoomNotFound": "الرمز غير موجود.", "mbClosed": "هذه الغرفة لم تعد مفتوحة.", "mbJoined": "أنت في هذه الغرفة بالفعل.", "mbFull": "هذه الغرفة ممتلئة.", "mbNotReady": "لم تبدأ الغرفة بعد.", "mbRank": "ترتيب الغرفة", "defiInfo": "أنشئ تحديك بمبلغ من النقاط، وادعُ أصدقاءك بالرمز. يتقاسم الفائزون المجموع. تحدٍّ واحد في كل مرة.", "defiCreate": "إنشاء تحديي", "defiJoin": "انضمام", "defiStart": "ابدأ التحدي", "defiInvite": "ادعُ بالرمز", "defiWait": "في انتظار لاعبين اثنين على الأقل. شارك الرمز.", "defiCode": "رمز التحدي", "defiStake2": "المبلغ", "defiPot": "المجموع", "defiRank": "اللاعبون", "defiCodeph": "رمز التحدي", "defiAlready": "أنت في تحدٍّ بالفعل.", "defiNoPoints": "نقاطك غير كافية لهذا المبلغ.", "defiNotFound": "الرمز غير موجود.", "defiClosed": "هذا التحدي لم يعد مفتوحًا.", "defiFull": "هذا التحدي ممتلئ (8 لاعبين).", "defiMin": "يلزم لاعبان على الأقل لبدء التحدي.", "defiOnlyCreator": "منشئ التحدي فقط يمكنه بدءه.", "defiBadStake": "المبلغ بين 1 و500 نقطة.", "notifupd": "متاح بعد تحديث التطبيق", "memo": "🧠 احفظ هذه الآية", "memoEcoute": "🔊 استمع", "memoRecite": "🎤 اقرأ", "memoTest": "❓ اختبار", "memoClose": "إغلاق", "memoStart": "استمع ثم اقرأ الآية، ثم اختبر نفسك.", "memoNone": "لا توجد آية للحفظ هنا.", "memoOk": "أحسنت، تم حفظ الآية!", "memoTestTxt": "النص مخفي: اقرأ من الذاكرة.", "streakTxt": "أيام متتالية", "chalTitle": "تحدي اليوم", "chalBtn": "تأكيد التحدي (+5 نقاط)", "chalDoneTxt": "تم تأكيد تحدي اليوم ✓", "chalOk": "تم تأكيد التحدي: +5 نقاط!", "chalNot": "لم يُنجز التحدي بعد اليوم.", "badgesT": "الإنجازات", "b_first": "أول اختبار", "b_perfect": "كامل 20/20", "b_determined": "مثابر: 7 أيام متتالية", "b_gentle": "قارئ هادئ: 5 أيام قراءة", "b_memo": "حافظ: 3 أيام", "audioErr": "تعذّر تحميل التلاوة: تحقق من اتصال الإنترنت.", "lvlT": "المستوى", "lvlXp": "نقطة مكتسبة", "lvlNext": "المستوى التالي عند", "lvlGifts": "هدايا المستوى", "lvlGift": "هدية المستوى", "lvlNew": "🎁 مستوى جديد! تم استلام الهدية:", "stopT": "⏹ إيقاف", "playT": "▶︎ استمع إلى القرآن", "voiceT": "صوت القراءة", "speedT": "سرعة القراءة", "noVoice": "لا توجد صوت عربي مثبت على هذا الهاتف", "tabdua": "🤲\nالدعاء", "duaT": "Du'a", "audioMissing": "التسجيل غير موجود لهذا المقطع. أضف الملف الصوتي.", "helpT": "المساعدة", "helpfaq": "الأسئلة الشائعة", "helpcontact": "الكتابة إلى الدعم", "helpnocontact": "يجب إضافة عنوان الاتصال داخل التطبيق.", "noarvoice": "لا يوجد صوت عربي على هذا الهاتف. ثبّت صوتًا عربيًا في إعدادات تحويل النص إلى كلام (Google) ثم أعد المحاولة.", "q1": "كيف أسجّل حسابًا؟", "a1": "اختر لغتك، ثم أدخل بريدك الإلكتروني وكلمة المرور، أو رقم هاتفك والرمز المستلم عبر الرسائل النصية.", "q2": "لماذا أخسر النقاط؟", "a2": "تكلّف اللعبة 7 نقاط. في البطولة، كل سؤال بلا إجابة يخسر صاحبه نقطة واحدة.", "q3": "كيف أحصل على Premium أو المستوى الأعلى؟", "a3": "ستتوفر الاشتراكات على Google Play. البطولات متاحة لحسابي Premium والمستوى الأعلى فقط.", "q4": "كيف أدعو صديقًا؟", "a4": "اذهب إلى الملف الشخصي واضغط «دعوة». تربحان معًا 33 نقطة.", "q5": "لا يقرأ 🎙️ بالعربية؟", "a5": "يلزم صوت عربي على هاتفك: الإعدادات، تحويل النص إلى كلام، Google، ثم اللغات.", "q6": "كيف أغيّر صورتي؟", "a6": "اذهب إلى الملف الشخصي واضغط «صورتي الشخصية».", "q7": "كيف أحذف حسابي؟", "a7": "راسلنا بزر «الكتابة إلى الدعم»، وسنحذف حسابك وبياناتك."}, "ha": {"welcome": "Barka da zuwa", "sub": "Buɗe asusunka don yin wasan Ilm Quiz.", "lang": "Harshen tambayoyi", "phone": "Lambar waya", "age": "Shekaruna 18 ko fiye", "getcode": "Karɓi lambar tantancewa ta SMS", "code": "Lambar tantancewa mai lambobi 6", "ok": "Tabbatar da lamba", "resend": "Sake aiko lambar", "demo": "Yanayin gwaji", "real": "Kuɗi na gaske 🔒", "play": "Yi wasa da 50 F", "dep": "Saka kuɗi", "wd": "Cire kuɗina", "out": "Fita", "q": "Tambaya", "otp": "Yanayin gwaji: ba a aika SMS ba. Lambarka ita ce", "e1": "Shigar da lambar waya mai inganci.", "e2": "Wasan na masu shekara 18 ko fiye ne.", "e3": "Lamba ba daidai ba.", "tabquiz": "🎯 Tambayoyi", "tabquran": "📖\nAlkur'ani", "prev": "← Na baya", "next": "Na gaba →", "setT": "Saituna", "fsz": "Girman rubutu", "thm": "Jigo", "auto": "Atomatik", "day": "Rana", "night": "Dare", "trl": "Fassara", "none": "Babu", "nums": "Lambobin ayoyi", "bms": "Alamomi", "find": "Nemi sura", "close": "Rufe", "offline": "Ana buƙatar intanet don loda Alƙur’ani.", "loading": "Ana lodawa…", "tabhome": "🏠\nGida", "tabboard": "🏆\nMatsayi", "tabprof": "👤\nBayani", "pts": "maki", "featured": "Tambayoyin yau", "qtitle": "Ilimin Musulunci", "cost": "Farashi", "reward": "Mafi yawan lada", "left": "Wasannin da suka rage yau", "playnow": "Fara wasa yanzu", "nopts": "Makinka bai isa ba. Gayyaci aboki don samun maki 33.", "limit": "Ka kai iyakar wasannin yau. Haɓaka zuwa Matsakaici ko Premium.", "invite": "Lambar gayyata (zaɓi)", "badinv": "Lambar gayyata ba ta da inganci.", "boardT": "Jerin Matsayi", "boardnote": "Jerin dukan ’yan wasa, ta maki. Ba a nuna lambobin waya.", "wins": "nasarori", "profT": "Bayani", "free": "Kyauta", "mid": "Matsakaici", "prem": "Premium", "unl": "Wasanni marasa iyaka", "perday": "wasanni a rana", "cur": "Na yanzu", "choose": "Zaɓi", "plan": "Asusuna", "paynote": "Biyan gwaji: ba a cire kuɗi ba.", "mycode": "Lambar gayyatata", "copy": "Kwafi", "copied": "An kwafa!", "share": "Gayyata", "refinfo": "Gayyaci aboki: kowannenku zai sami maki 33.", "shr": "Ka shiga Ilm Quiz tare da ni! Lambar gayyatata:", "stats": "Ƙididdiga", "played": "Wasanni", "won": "Nasarori", "best": "Mafi kyawun sakamako", "hist": "Tarihi", "again": "Sake wasa (maki 7)", "gohome": "Gida", "lost": "Ka yi rashin nasara", "won20": "20/20! Madalla", "result": "Amsoshi daidai", "tx_gift": "Kyautar maraba", "tx_ref": "Gayyata", "tx_game": "Wasa", "tx_res": "Sakamako", "tx_plan": "Asusu", "lvall": "Duka", "lve": "Sauƙi", "lvm": "Matsakaici", "lvh": "Wahala", "chooseP": "Zaɓi bayananka", "nickph": "Sunanka na wasa", "cont": "Ci gaba", "editP": "Gyara bayani", "nickerr": "Shigar da suna mai haruffa 2 zuwa 16.", "permonth": "/ wata", "updmsg": "Akwai sabon sigar", "updbtn": "Sabunta", "neterr": "Matsalar haɗi. Sake gwadawa.", "smserr": "Ba a iya aika lambar ba. Duba haɗin intanet ɗinka ka sake gwadawa.", "soon": "Nan ba da jimawa ba", "testnote": "", "otpsent": "An aika lambar lambobi 6 zuwa", "orsep": "Ko", "btnlogin": "Shiga", "btnsignup": "Ƙirƙiri asusu", "btngoogle": "Ci gaba da Google", "mailsent": "Duba akwatin imel ɗinka ka danna hanyar tabbatarwa, sannan ka shiga.", "pwdshort": "Kalmar sirri ta yi gajere (haruffa 6 aƙalla).", "emailerr": "Adireshin imel ba daidai ba ne.", "loginerr": "Imel ko kalmar sirri ba daidai ba ne.", "emailph": "Adireshin imel", "pwdph": "Kalmar sirri (haruffa 6 aƙalla)", "recnosup": "Ba a samu tantance murya ba. Yi amfani da Chrome a Android kuma ba da izinin makirufo.", "recdenied": "An ƙi makirufo. Ba da izini a saitunan waya.", "recgo": "Karanta ayar. Fara da kalma ta farko.", "recretry": "Kalma ja: sake karanta ta.", "recdone": "Madalla, ka karanta dukan ayar!", "nospk": "Karatun murya bai samu ba a wannan waya don wannan harshe.", "bmset": "An ƙara ko cire alama", "sup": "Matakin sama", "d_free": "Wasanni 3 a rana", "d_mid": "Wasanni 10 a rana, babu gasar", "d_prem": "Wasanni marasa iyaka da gasa", "d_sup": "Wasanni marasa iyaka, gasa da fa’idodi", "tourn": "⚔️ Ƙalubale", "tournT": "Ƙalubale", "tournInfo": "Ƙalubale tsakanin ’yan wasa 2, 4 ko 8. Ƙirƙiri daki ka aika lambar ga abokanka. Wadanda suka ci: maki 100, 50 da 25. Kowace rana, kyauta.", "tournLocked": "Na masu asusun Premium da Matakin sama ne kawai.", "tournJoin": "Shiga gasa (kyauta)", "tournPlay": "Ci gaba da gasa", "tournEnds": "Gasa za ta ƙare", "tournScore": "Makina", "tournRank": "Jerin gasa", "tournDone": "Gasar ta ƙare a gare ka. Na gode da shiga.", "tournClosed": "An kammala wannan gasar.", "back": "← Koma baya", "exitq": "Kana son barin wannan manhaja?", "yes": "Eh", "no": "A’a", "gamequit": "Barin wasan? Za a yi asara.", "exitclose": "Rufe manhajar daga aikace-aikacen kwanan nan.", "tournNext": "Gasa ta gaba", "notifon": "🔔 Kunna sanarwa", "notifdone": "🔔 An kunna sanarwa", "notifno": "An ƙi sanarwa a saitunan waya.", "notifunsup": "Sanarwa ba ta samuwa a wannan waya ba.", "notifok": "An kunna sanarwa.", "notifTourn": "Gasar ta buɗe: shiga ka yi wasa!", "podTxt": "nasarori", "photo": "📷 Hoton bayanina", "rmphoto": "Cire hotona", "creator": "An ƙirƙira ta Mohamed Adamou", "mbCode": "Lambar daki", "mbPlayers": "’Yan wasa", "mbStatus": "Matsayi", "mbWait": "Ana jiran sauran ’yan wasa. Raba lambar.", "mbJoin": "Shiga daki", "mbGo": "Yi wasa", "mbCodeph": "Lambar daki (misali MBZ7K2)", "mbCreate": "Ƙirƙiri daki", "mbAlready": "Kana cikin daki yau.", "mbRoomNotFound": "Ba a sami lambar ba.", "mbClosed": "Wannan dakin ba ya buɗe.", "mbJoined": "Kana cikin wannan dakin.", "mbFull": "Dakin ya cika.", "mbNotReady": "Dakin bai fara ba tukuna.", "mbRank": "Jerin dakin", "defiInfo": "Ƙirƙiri ƙalubalenka da maki, ka gayyaci abokanka da lambar. Wadanda suka ci sun raba jimlar. Ƙalubale ɗaya a lokaci.", "defiCreate": "Ƙirƙiri ƙalubalena", "defiJoin": "Shiga", "defiStart": "Fara ƙalubalen", "defiInvite": "Gayyata da lambar", "defiWait": "Ana jiran ’yan wasa 2 aƙalla. Raba lambar.", "defiCode": "Lambar ƙalubale", "defiStake2": "Kuɗin shiga", "defiPot": "Jimla", "defiRank": "’Yan wasa", "defiCodeph": "Lambar ƙalubale", "defiAlready": "Kana cikin wani ƙalubale.", "defiNoPoints": "Makinka bai isa wannan kuɗin ba.", "defiNotFound": "Ba a sami lambar ba.", "defiClosed": "Wannan ƙalubalen ba ya buɗe.", "defiFull": "Ƙalubalen ya cika (’yan wasa 8).", "defiMin": "Ana buƙatar ’yan wasa 2 aƙalla don fara.", "defiOnlyCreator": "Mahaliccin ƙalubalen kawai zai iya fara shi.", "defiBadStake": "Kuɗi tsakanin 1 zuwa 500.", "notifupd": "Ana samunsa bayan sabunta manhajar", "memo": "🧠 Haddace wannan ayar", "memoEcoute": "🔊 Saurara", "memoRecite": "🎤 Karanta", "memoTest": "❓ Gwaji", "memoClose": "Rufe", "memoStart": "Saurara, sannan ka karanta ayar. Sannan ka gwada kanka.", "memoNone": "Babu ayar da za a haddace a nan.", "memoOk": "Madalla, an haddace ayar!", "memoTestTxt": "An ɓoye rubutu: karanta daga ƙwaƙwalwa.", "streakTxt": "kwanaki a jere", "chalTitle": "Ƙalubalen yau", "chalBtn": "Tabbatar da ƙalubale (+5 maki)", "chalDoneTxt": "An tabbatar da ƙalubalen yau ✓", "chalOk": "An tabbatar da ƙalubale: +5 maki!", "chalNot": "Ƙalubalen bai cika ba yau tukuna.", "badgesT": "Nasarori", "b_first": "Tambaya ta farko", "b_perfect": "Cikakke 20/20", "b_determined": "Mai dagewa: kwanaki 7 a jere", "b_gentle": "Mai karatu a hankali: kwanaki 5", "b_memo": "Mai haddacewa: kwanaki 3", "audioErr": "Ba a iya loda karatun ba: duba haɗin intanet.", "lvlT": "Matsayi", "lvlXp": "maki da aka samu", "lvlNext": "Matsayi na gaba a", "lvlGifts": "Kyautar matsayi", "lvlGift": "Kyauta ta matsayi", "lvlNew": "🎁 Sabon matsayi! An karɓi kyauta:", "stopT": "⏹ Tsaya", "playT": "▶︎ Saurari Alƙur’ani", "voiceT": "Muryar karatu", "speedT": "Saurin karatu", "noVoice": "Babu muryar Larabci a wannan waya", "tabdua": "🤲\nDu'a", "duaT": "Du'a", "audioMissing": "Ba a sami rikodin ba. Ƙara fayil ɗin sauti.", "helpT": "Taimako", "helpfaq": "Tambayoyin da ake yawan yi", "helpcontact": "Rubuta wa tallafi", "helpnocontact": "Ana buƙatar cika adireshin tuntuɓe a cikin manhaja.", "noarvoice": "Babu muryar Larabci a wannan waya. Saka muryar Larabci a saitunan muryar karatu (Google), sannan ka sake gwadawa.", "q1": "Yaya zan yi rajista?", "a1": "Zaɓi harshenka, sannan ka shigar da imel da kalmar sirri, ko lambar waya da lambar da aka aika ta SMS.", "q2": "Me yasa nake rasa maki?", "a2": "Wasa yana kashe maki 7. A gasa, kowace tambaya ba tare da amsa ba tana rasa maki 1.", "q3": "Yaya zan samu Premium ko Matakin sama?", "a3": "Za a samu biyan kuɗi a Google Play. Gasa ta masu asusun Premium da Matakin sama ce kawai.", "q4": "Yaya zan gayyaci aboki?", "a4": "Je zuwa Bayani ka danna Gayyata. Ku duka kuna samun maki 33.", "q5": "Shin 🎙️ ba ya karatu da Larabci?", "a5": "Kana buƙatar muryar Larabci a wayarka: Saitunan, Muryar karatu, Google, sannan Harsuna.", "q6": "Yaya zan canza hoto na?", "a6": "Je zuwa Bayani ka danna «Hoton bayanina».", "q7": "Yaya zan goge asusuna?", "a7": "Rubuta mana ta maɓallin «Rubuta wa tallafi»: za mu goge asusunka da bayananka."}};
+var lang="fr";try{lang=localStorage.getItem("ilm_lang")||"fr"}catch(e){}
+function T(k){var u=UI[lang]||{};return u[k]||UI.fr[k]}
+var $=function(i){return document.getElementById(i)};
+var API="https://api.alquran.cloud/v1/",QS={fs:30,th:"auto",tr:"",nm:true,s:1},BM=[],SL=[],ED=[];
+try{Object.assign(QS,JSON.parse(localStorage.getItem("ilm_qs")||"{}"));BM=JSON.parse(localStorage.getItem("ilm_bm")||"[]")}catch(e){}
+function qsave(){try{localStorage.setItem("ilm_qs",JSON.stringify(QS));localStorage.setItem("ilm_bm",JSON.stringify(BM))}catch(e){}}
+function jget(u,k){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}return j}).catch(function(){var c=null;try{c=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}if(c)return c;throw 0})}
+function ar(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+function applyQ(){var q=$("quran");q.style.setProperty("--fs",QS.fs+"px");q.classList.toggle("day",QS.th==="day");q.classList.toggle("night",QS.th==="night");q.classList.toggle("nonum",!QS.nm);$("fsz").value=QS.fs;$("qtheme").value=QS.th;$("qnum").checked=QS.nm}
+function openQuran(){show("quran");applyQ();loadList();loadEds();loadSurah(QS.s)}
+function loadList(){jget(API+"surah","ilm_sl").then(function(j){SL=j.data||[];renderList()}).catch(function(){})}
+function loadEds(){jget(API+"edition?format=text&type=translation","ilm_ed").then(function(j){ED=(j.data||[]).filter(function(e){return ["fr","en","ha","ar","sw","tr","id","ur"].indexOf(e.language)>-1});fillEds()}).catch(function(){ED=[{identifier:"fr.hamidullah",language:"fr",englishName:"Hamidullah"},{identifier:"en.sahih",language:"en",englishName:"Sahih International"},{identifier:"ha.gumi",language:"ha",englishName:"Gumi"}];fillEds()})}
+function fillEds(){var s=$("qtr");s.innerHTML="";var o=document.createElement("option");o.value="";o.textContent=T("none");s.appendChild(o);ED.forEach(function(e){var x=document.createElement("option");x.value=e.identifier;x.textContent=e.language.toUpperCase()+" · "+e.englishName;s.appendChild(x)});s.value=QS.tr}
+function mkBtn(t,f){var x=document.createElement("button");x.className="alt";x.style.cssText="text-align:start;margin-top:8px";x.textContent=t;x.onclick=f;return x}
+function renderList(){var f=($("qfilter").value||"").toLowerCase(),b=$("qsl");b.innerHTML="";
+ SL.filter(function(s){return !f||String(s.number)===f||s.englishName.toLowerCase().indexOf(f)>-1||s.name.indexOf(f)>-1}).forEach(function(s){b.appendChild(mkBtn(s.number+". "+s.englishName+" · "+s.name+" ("+s.numberOfAyahs+")",function(){$("qlist").classList.add("hide");loadSurah(s.number)}))})}
+function renderBm(){var b=$("qbm");b.innerHTML="";BM.forEach(function(k){var p=k.split(":");b.appendChild(mkBtn("🔖 "+p[0]+":"+p[1],function(){$("qlist").classList.add("hide");loadSurah(+p[0],p[1])}))})}
+function loadSurah(n,fa){n=Math.max(1,Math.min(114,n));recStop();memoStop();stopPlay();renderVoiceSettings();$("memopanel").classList.add("hide");QS.s=n;qsave();var body=$("qbody");body.textContent=T("loading");$("qt").textContent="…";
+ jget(API+"surah/"+n+"/editions/quran-uthmani"+(QS.tr?","+QS.tr:""),"ilm_s_"+n+"_"+QS.tr).then(function(j){drawSurah(j.data,fa)}).catch(function(){body.textContent=T("offline")})}
+function drawSurah(d,fa){var a=d[0],t=d[1],body=$("qbody");body.innerHTML="";$("qt").textContent=a.number+". "+a.englishName+" · "+a.name;
+ var cont=document.createElement("p");cont.className="ar";
+ a.ayahs.forEach(function(y,i){var key=a.number+":"+y.numberInSurah;
+  var sp=document.createElement("span");sp.className="ay"+(BM.indexOf(key)>-1?" bm":"");sp.id="ay"+y.numberInSurah;sp.dataset.g=y.number;sp.dataset.s=a.number;sp.dataset.v=y.numberInSurah;
+  y.text.split(" ").forEach(function(wd){var we=document.createElement("span");we.className="w";we.textContent=wd;we.onclick=function(e){e.stopPropagation();speak(wd,"ar")};sp.appendChild(we);sp.appendChild(document.createTextNode(" "))});var nm=document.createElement("span");nm.className="num";nm.textContent="﴿"+ar(y.numberInSurah)+"﴾";sp.appendChild(nm);
+  var lpT=null,lpDone=false;sp.onpointerdown=function(){lpDone=false;lpT=setTimeout(function(){lpT=null;lpDone=true;var k=BM.indexOf(key);if(k>-1)BM.splice(k,1);else BM.push(key);sp.classList.toggle("bm");qsave();note(T("bmset"))},650)};sp.onpointerup=sp.onpointerleave=function(){if(lpT){clearTimeout(lpT);lpT=null}};sp.onclick=function(){if(lpDone){lpDone=false;return}speak(y.text,"ar")};
+  if(t){var blk=document.createElement("div");blk.className="ab";var p=document.createElement("p");p.className="ar";p.appendChild(sp);blk.appendChild(p);var tp=document.createElement("p");tp.className="tr";tp.dir=(t.edition&&t.edition.direction)||"ltr";tp.textContent=t.ayahs[i]?t.ayahs[i].text:"";blk.appendChild(tp);body.appendChild(blk)}
+  else{cont.appendChild(sp);cont.appendChild(document.createTextNode(" "))}});
+ if(!t)body.appendChild(cont);
+ if(fa){var el=$("ay"+fa);if(el)el.scrollIntoView()}else window.scrollTo(0,0)}
+function openList(f){renderList();renderBm();$("qlist").classList.remove("hide");if(f)$("qfilter").focus()}
+$("qmenu").onclick=function(){openList()};$("qsearch").onclick=function(){openList(1)};
+$("qlclose").onclick=function(){$("qlist").classList.add("hide")};$("qfilter").oninput=renderList;
+$("qgear").onclick=function(){$("qset").classList.remove("hide")};$("qsclose").onclick=function(){$("qset").classList.add("hide")};
+$("fsz").oninput=function(){QS.fs=+this.value;qsave();applyQ()};
+$("qtheme").onchange=function(){QS.th=this.value;qsave();applyQ()};
+$("qnum").onchange=function(){QS.nm=this.checked;qsave();applyQ()};
+$("qtr").onchange=function(){QS.tr=this.value;qsave();loadSurah(QS.s)};
+$("qprev").onclick=function(){loadSurah(QS.s-1)};$("qnext").onclick=function(){loadSurah(QS.s+1)};
+
+var APPV="11.21.4";
+function verGt(a,b){var x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(var i=0;i<3;i++){var u=x[i]||0,v=y[i]||0;if(u>v)return true;if(u<v)return false}return false}
+function checkUpd(){try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&verGt(j.v,APPV))$("updbar").classList.remove("hide")}).catch(function(){})}catch(e){}}
+$("updgo").onclick=function(){var done=function(){location.reload()};
+ try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
+ try{caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(done)}catch(e){done()}
+ setTimeout(done,1500)};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpd()});
+
+var SB_URL="https://yxigtouknglbnqjqfedy.supabase.co",SB_KEY="sb_publishable_jjSq7Fvj5eEIKSrjuITNsw_LkHXHW7_";
+var AV=["🕌","📖","🌙","⭐","🕋","🌿","🐪","🦅","🦁","🌹","☀️","🏔️"],selAv="",setupFrom="home";
+var COST=7,TIME=33,LS="all",SES=null,ME=null,GID=null,tmr=null,left=TIME,locked=false,PH="";
+function loadSes(){try{SES=JSON.parse(localStorage.getItem("ilm_ses")||"null")}catch(e){SES=null}}
+function saveSes(s){SES=s;try{if(s)localStorage.setItem("ilm_ses",JSON.stringify(s));else localStorage.removeItem("ilm_ses")}catch(e){}}
+function toSes(j){return {access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Math.floor(Date.now()/1000)+(j.expires_in||3600)}}
+function apiErr(r,j){var m=(j&&(j.message||j.msg||j.error_description||j.error))||("http "+r.status);var e=new Error(m);e.status=r.status;return e}
+function readJson(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw apiErr(r,j);return j})}
+function authPost(path,body){return fetch(SB_URL+"/auth/v1"+path,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(readJson)}
+function freshToken(){if(!SES)return Promise.reject(new Error("no_session"));
+ if(SES.expires_at-60>Date.now()/1000)return Promise.resolve(SES.access_token);
+ return authPost("/token?grant_type=refresh_token",{refresh_token:SES.refresh_token}).then(function(j){saveSes(toSes(j));return SES.access_token})}
+function api(path,opt){return freshToken().then(function(tk){opt=opt||{};opt.headers={apikey:SB_KEY,Authorization:"Bearer "+tk,"Content-Type":"application/json"};return fetch(SB_URL+path,opt)}).then(readJson)}
+function rpc(fn,args){return api("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(args||{})})}
+function errMsg(e){var m=(e&&e.message)||"";
+ if(m==="limit_reached")return T("limit");if(m==="not_enough_points")return T("nopts");
+ if(m==="invalid_code"||m==="already_used"||m==="too_late")return T("badinv");
+ if(m==="bad_nick"||m==="bad_avatar")return T("nickerr");
+ return T("neterr")}
+function normPhone(v,cc){var s=(v||"").trim();if(s.charAt(0)==="+")return "+"+s.replace(/\D/g,"");if(s.indexOf("00")===0)return "+"+s.replace(/\D/g,"").slice(2);var d=s.replace(/\D/g,"").replace(/^0+/,"");if(!d)return "";return "+"+cc+d}
+function mask(p){return p.length>4?p.slice(0,3)+"••••"+p.slice(-2):p}
+function rows(box,list){box.innerHTML="";list.forEach(function(r){var d=document.createElement("div");d.className="tx";d.innerHTML="<span></span><span></span>";d.children[0].textContent=r[0];d.children[1].textContent=r[1];box.appendChild(d)})}
+function refreshMe(){return rpc("get_me").then(function(m){ME=m;return m})}
+var CUR="reg";function show(id){CUR=id;var fb=document.getElementById("fhelp");if(fb)fb.classList.toggle("hide",id==="game"||id==="end"||id==="reg"||id==="setup");var bw=document.getElementById("bkwrap");if(bw)bw.style.display=(id==="reg"||id==="setup"||id==="home")?"none":"block";["reg","setup","home","game","end","board","quran","prof","tourn","help","dua"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});
+ var on={home:"th",board:"tb",quran:"tk",dua:"tdu",prof:"tp"};$("tabs").classList.toggle("hide",!on[id]);
+ ["th","tb","tk","tp"].forEach(function(t){$(t).classList.toggle("on",on[id]===t)});
+ if(id==="home"){refreshMe().then(renderHome).catch(function(){});checkTourNotif();loadStats()}
+ if(id==="board")loadLb();if(id==="prof"){loadProf();renderNotifBtn();loadStats();loadLevel()}if(id==="tourn")renderTourn();if(id==="dua"){renderDua();renderAlpha();showDuaTab("dua")}if(id==="help"){renderHelp();renderVoices()}}
+function renderHome(){if(!ME)return;syncWidget();var lb=$("lvls");lb.innerHTML="";
+ ["all","e","m","h"].forEach(function(k){var x=document.createElement("button");x.className=LS===k?"on":"";x.textContent=T("lv"+k);x.onclick=function(){LS=k;renderHome()};lb.appendChild(x)});
+ $("hphone").textContent=(ME.avatar||"👤")+" "+(ME.nick||"");$("hpts").textContent="⭐ "+ME.points+" "+T("pts");$("hplan").textContent=T(ME.tier);
+ var lim=ME.tier==="free"?3:10;$("hleft").textContent=T("left")+" : "+(ME.plays_left===null?"∞":ME.plays_left+"/"+lim);
+ $("hcost").textContent=COST+" "+T("pts");$("hrew").textContent="40 "+T("pts")}
+function renderLbView(L){var box=$("lb");box.innerHTML="";
+ if(!L||!L.length){var e=document.createElement("p");e.className="mut";e.textContent=T("boardnote");box.appendChild(e);return}
+ var pod=document.createElement("div");pod.className="podium";
+ [1,0,2].forEach(function(idx){var x=L[idx];if(!x)return;var rk=idx+1;var d=document.createElement("div");d.className="pod r"+rk;
+  var av=document.createElement("div");av.className="av";if(rk===1){var c=document.createElement("span");c.className="crown";c.textContent="🏆";av.appendChild(c)}
+  avEl(av,x);
+  var nm=document.createElement("div");nm.className="nm";nm.textContent=x.nick||"";
+  var pt=document.createElement("span");pt.className="pt";pt.textContent="⭐ "+x.points;
+  var bl=document.createElement("div");bl.className="blk";bl.textContent=String(rk);
+  d.appendChild(av);d.appendChild(nm);d.appendChild(pt);d.appendChild(bl);pod.appendChild(d)});
+ box.appendChild(pod);
+ L.slice(3).forEach(function(x,i){var row=document.createElement("div");row.className="lrow";
+  var rk=document.createElement("div");rk.className="rk";rk.textContent=String(i+4);
+  var av=document.createElement("div");av.className="av2";avEl(av,x);
+  var info=document.createElement("div");info.className="info";
+  var nm=document.createElement("div");nm.className="nm2";nm.textContent=x.nick||"";
+  var sub=document.createElement("div");sub.className="sub";sub.textContent="🏅 "+x.wins+" "+T("podTxt");
+  info.appendChild(nm);info.appendChild(sub);
+  var sc=document.createElement("div");sc.className="sc";sc.textContent="⭐ "+x.points;
+  row.appendChild(rk);row.appendChild(av);row.appendChild(info);row.appendChild(sc);box.appendChild(row)})}
+function loadLb(){rpc("leaderboard",{p_limit:20}).then(function(L){renderLbView(L)}).catch(function(){$("lb").textContent=T("neterr")})}
+function renderProf(){if(!ME)return;$("pph").textContent=ME.nick||"";$("pav").textContent="";avEl($("pav"),ME);$("prm").classList.toggle("hide",!ME.photo);$("pplan2").textContent=T(ME.tier);$("ppts").textContent="⭐ "+ME.points+" "+T("pts");$("pcode").textContent=ME.ref_code;
+ rows($("pst"),[[T("played"),ME.games_played],[T("won"),ME.wins],[T("best"),ME.best+"/20"]]);
+ var b=$("plans");b.innerHTML="";
+ [["free",0,""],["mid",1.99,"/ mois"],["prem",2.99,"/ mois"],["sup",15.99,"/ an"]].forEach(function(x){var t=x[0],c=document.createElement("div");c.className="plan"+(ME.tier===t?" cur":"");
+  var h=document.createElement("b");h.textContent=T(t)+(x[1]?" · "+String(x[1]).replace(".",",")+" $ "+x[2]:"");
+  var p=document.createElement("p");p.className="mut";p.textContent=T("d_"+t);
+  var bt=document.createElement("button");bt.className="alt";bt.disabled=true;bt.textContent=ME.tier===t?T("cur"):T("soon");
+  c.appendChild(h);c.appendChild(p);c.appendChild(bt);b.appendChild(c)})}
+function loadProf(){refreshMe().then(renderProf).catch(function(){});
+ api("/rest/v1/points_ledger?select=delta,reason,note&order=created_at.desc&limit=10").then(function(L){
+  var K={gift:"tx_gift",referral:"tx_ref",game:"tx_game",result:"tx_res"};
+  rows($("hist"),L.map(function(t){return [T(K[t.reason]||"tx_game")+(t.note?" "+t.note:""),(t.delta>0?"+":"")+t.delta]}))}).catch(function(){})}
+function openSetup(from){setupFrom=from;selAv=(ME&&ME.avatar)||AV[0];$("nick").value=(ME&&ME.nick)||"";$("nerr").textContent="";
+ var g=$("avgrid");g.innerHTML="";AV.forEach(function(a){var b=document.createElement("button");b.textContent=a;b.className=a===selAv?"on":"";
+  b.onclick=function(){selAv=a;Array.prototype.forEach.call(g.children,function(c){c.className=c.textContent===a?"on":""})};g.appendChild(b)});
+ show("setup")}
+function route(){if(ME&&ME.nick){if(ME.lang&&ME.lang!==lang)setLang(ME.lang);show("home")}else openSetup("home")}
+function sendOtp(){$("rerr").textContent="";
+ return authPost("/otp",{phone:PH,create_user:true}).then(function(){$("otpmsg").textContent=T("otpsent")+" "+mask(PH);$("otpbox").classList.remove("hide");$("rgo").classList.add("hide");$("rcode").value=""}).catch(function(e){$("rerr").textContent=T("smserr")+" ["+((e&&e.message)||"")+"]"})}
+$("rgo").onclick=function(){var p=normPhone($("rtel").value,$("ccode").value);if(p.replace(/\D/g,"").length<9||p.replace(/\D/g,"").length>15){$("rerr").textContent=T("e1");return}PH=p;sendOtp()};
+$("rre").onclick=sendOtp;
+$("rok").onclick=function(){var c=($("rcode").value||"").trim();if(c.length<4){$("rerr").textContent=T("e3");return}
+ authPost("/verify",{type:"sms",phone:PH,token:c}).then(function(j){saveSes(toSes(j));return refreshMe()}).then(function(){
+  var inv=($("rinv").value||"").trim().toUpperCase(),nerr="";
+  if(!ME.nick&&inv){return rpc("apply_invite",{p_code:inv}).then(refreshMe).catch(function(e){nerr=errMsg(e)}).then(function(){route();if(nerr)$("nerr").textContent=nerr})}
+  route()}).catch(function(e){var bad=e&&(e.status===400||e.status===401||e.status===403||e.status===422);$("rerr").textContent=(bad?T("e3"):T("neterr"))+" ["+((e&&e.message)||"")+"]"})};
+$("setok").onclick=function(){var n=$("nick").value.trim();if(n.length<2||n.length>16){$("nerr").textContent=T("nickerr");return}
+ rpc("set_profile",{p_nick:n,p_avatar:selAv,p_lang:lang}).then(refreshMe).then(function(){show(setupFrom||"home")}).catch(function(e){$("nerr").textContent=errMsg(e)})};
+$("pedit").onclick=function(){openSetup("prof")};
+function start(){TMODE=false;var m=$("hmsg");m.textContent="";
+ rpc("start_game",{p_level:LS,p_lang:lang}).then(function(r){GID=r.game_id;show("game");return nextQ()}).catch(function(e){m.textContent=errMsg(e);show("home")})}
+function nextQ(){locked=true;return rpc(TMODE?"defi_next":"next_question",TMODE?{p_lang:lang}:{p_game:GID}).then(drawQ)}
+function drawQ(q){locked=false;$("num").textContent=T("q")+" "+q.n+"/"+q.total;$("prog").style.width=((q.n-1)/q.total*100)+"%";$("q").textContent=q.q;
+ var box=$("opts");box.innerHTML="";q.options.forEach(function(t){var b=document.createElement("button");b.className="opt";b.setAttribute("data-a",t);var tx=document.createElement("span");tx.textContent=t;var sk=document.createElement("span");sk.textContent="🔊";sk.style.cssText="float:right;padding:0 4px";sk.onclick=function(e){e.stopPropagation();speak(t,lang)};b.appendChild(tx);b.appendChild(sk);b.onclick=function(){send(b,t)};box.appendChild(b)});
+ left=Math.max(1,q.seconds_left);clearInterval(tmr);tick();tmr=setInterval(function(){left--;tick();if(left<=0){clearInterval(tmr);send(null,"")}},1000)}
+function tick(){$("tm").textContent=left+" s";$("tbar").style.width=(left/TIME*100)+"%"}
+function send(b,choice){if(locked)return;locked=true;clearInterval(tmr);
+ rpc(TMODE?"defi_answer":"answer_question",TMODE?{p_choice:choice,p_lang:lang}:{p_game:GID,p_choice:choice}).then(function(r){
+  document.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(x.getAttribute("data-a")===r.correct_answer)x.classList.add("ok")});
+  if(b&&!r.correct)b.classList.add("bad");
+  setTimeout(function(){if(r.finished){if(TMODE)tFinish(r);else finish(r)}else nextQ().catch(function(){$("hmsg").textContent=T("neterr");show("home")})},900)
+ }).catch(function(){$("hmsg").textContent=T("neterr");show("home")})}
+function finish(r){var perfect=r.score===20;if(ME)ME.points=r.points;syncWidget();rpc("log_activity",{p_kind:"game"}).catch(function(){});
+ $("emo").textContent=perfect?"🏆":"❌";$("etitle").textContent=perfect?T("won20"):T("lost");
+ $("emsg").textContent=T("result")+" : "+r.score+"/20 · +"+r.earned+" "+T("pts")+" · ⭐ "+r.points;$("again").textContent=T("again");$("again").classList.remove("hide");show("end")}
+$("play").onclick=start;$("again").onclick=function(){show("home");start()};$("egh").onclick=function(){show("home")};
+$("th").onclick=function(){show("home")};$("tb").onclick=function(){show("board")};$("tp").onclick=function(){show("prof")};$("tk").onclick=openQuran;
+$("pcopy").onclick=function(){var c=ME&&ME.ref_code;if(!c)return;try{navigator.clipboard.writeText(c)}catch(e){}$("pcopy").textContent=T("copied");setTimeout(function(){$("pcopy").textContent=T("copy")},1500)};
+$("pshare").onclick=function(){var c=ME&&ME.ref_code;if(!c)return;var t=T("shr")+" "+c;if(navigator.share){navigator.share({text:t+" "+location.href}).catch(function(){})}else{try{navigator.clipboard.writeText(t)}catch(e){}$("pshare").textContent=T("copied");setTimeout(function(){$("pshare").textContent=T("share")},1500)}};
+$("rst").onclick=function(){var tk=SES&&SES.access_token;if(tk){try{fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+tk}})}catch(e){}}
+ saveSes(null);ME=null;PH="";$("otpbox").classList.add("hide");$("rgo").classList.remove("hide");$("rtel").value="";$("rinv").value="";$("rcode").value="";$("rerr").textContent="";show("reg")};
+
+var REC={on:false,r:null,els:[],norm:[],i:0,bad:-1};
+var SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function recNorm(w){return String(w||"").replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,"").replace(/[\u0622\u0623\u0625\u0671]/g,"\u0627").replace(/\u0649/g,"\u064A").replace(/\u0629/g,"\u0647").replace(/[^\u0621-\u064A]/g,"")}
+function recStep(norm,i,toks){var wrong=false;
+ for(var k=0;k<toks.length;k++){var t=toks[k];if(!t)continue;
+  if(i>=norm.length)return{i:i,bad:-1,done:true};
+  if(t===norm[i]){i++;wrong=false;continue}
+  var rep=false;for(var j=0;j<i;j++){if(norm[j]===t){rep=true;break}}
+  if(!rep)wrong=true}
+ return{i:i,bad:(wrong&&i<norm.length)?i:-1,done:i>=norm.length}}
+function recPaint(){REC.els.forEach(function(e,k){e.classList.remove("ok","bad");if(k<REC.i)e.classList.add("ok");else if(k===REC.bad)e.classList.add("bad")});var b=REC.els[REC.bad];if(b)b.scrollIntoView({block:"center"})}
+function recHandle(txt){var toks=String(txt||"").split(/\s+/).map(recNorm).filter(Boolean);var r=recStep(REC.norm,REC.i,toks);REC.i=r.i;REC.bad=r.bad;recPaint();
+ if(r.done){$("qstat").textContent=T("recdone");recStop();return}
+ $("qstat").textContent=r.bad>=0?T("recretry"):T("recgo")}
+function recStop(){REC.on=false;if(REC.r){try{REC.r.stop()}catch(e){}}REC.r=null;var b=$("qrec");if(b)b.textContent="🎤"}
+function recStart(){if(REC.on){recStop();return}
+ if(!SRC){$("qstat").textContent=T("recnosup");return}
+ REC.els=[];REC.norm=[];
+ [].slice.call(document.querySelectorAll("#qbody .w")).forEach(function(e){e.classList.remove("ok","bad");var n=recNorm(e.textContent);if(n){REC.els.push(e);REC.norm.push(n)}});
+ if(!REC.norm.length)return;
+ REC.i=0;REC.bad=-1;REC.on=true;
+ var r=new SRC();r.lang="ar-SA";r.continuous=true;r.interimResults=false;
+ r.onresult=function(ev){var res=ev.results[ev.results.length-1];if(res&&res[0])recHandle(res[0].transcript)};
+ r.onend=function(){if(REC.on&&REC.r===r){try{r.start()}catch(e){recStop()}}};
+ r.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("qstat").textContent=T("recdenied");recStop()}};
+ REC.r=r;
+ try{r.start();$("qrec").textContent="⏹";$("qstat").textContent=T("recgo")}catch(e){recStop();$("qstat").textContent=T("recnosup")}}
+$("qrec").onclick=recStart;
+
+var SPK_LANG={fr:"fr-FR",en:"en-US",ar:"ar-SA",ha:"ha-NG"};
+function note(m){if(!$("quran").classList.contains("hide")){$("qstat").textContent=m}else{$("spkmsg").textContent=m}}
+function pickVoices(cb){var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];if(vs.length){cb(vs);return}
+ var done=false;speechSynthesis.onvoiceschanged=function(){if(!done){done=true;cb(speechSynthesis.getVoices()||[])}};
+ setTimeout(function(){if(!done){done=true;cb(speechSynthesis.getVoices()||[])}},1200)}
+
+var AR_VOICE=null;
+function pickAr(){var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];var ar=vs.filter(function(x){return x.lang.toLowerCase().indexOf("ar")===0});
+ if(!ar.length)return null;var net=ar.filter(function(x){return !x.localService});return net[0]||ar[0]}
+if(window.speechSynthesis){AR_VOICE=pickAr();speechSynthesis.onvoiceschanged=function(){AR_VOICE=pickAr()}}
+function voiceFor(code){var c=code.toLowerCase();if(c.indexOf("ar")===0&&VOICE_PREF){var pv=voiceByName(VOICE_PREF);if(pv)return {lang:pv.lang,voice:pv}}
+ if(c.indexOf("ar")===0){var v=AR_VOICE||pickAr();return v?{lang:v.lang,voice:v}:null}
+ var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+ if(!vs.length)return {lang:code,voice:null};
+ var v2=vs.find(function(x){return x.lang.replace("_","-").toLowerCase()===c})||vs.find(function(x){return x.lang.slice(0,2).toLowerCase()===c.slice(0,2)});
+ return v2?{lang:v2.lang,voice:v2}:null}
+
+/* Récitation en ligne (Alafasy) désactivée : pas d'autorisation du récitateur pour une application commerciale. */
+var QURAN_AUDIO=true;
+var AUD=null;
+function audioEl(){if(!AUD){AUD=new Audio();AUD.preload="auto"}return AUD}
+function pad3(n){return (n<10?"00":n<100?"0":"")+n}
+function ayahUrl(s,v){return "s"+pad3(s)+"-v"+pad3(v)+".mp3"}
+var PLAY={list:[],i:0,on:false};
+function stopPlay(){PLAY.on=false;if(AUD){try{AUD.pause()}catch(e){}AUD.onended=null;AUD.onerror=null}
+ document.querySelectorAll(".ay.cur").forEach(function(e){e.classList.remove("cur")});
+ var b=$("qread");if(b)b.textContent="🎙️";var m=$("qread2");if(m)m.textContent="🔊 "+T("memoEcoute").replace(/^🔊\s*/,"")}
+function playNext(){
+ if(!PLAY.on||PLAY.i>=PLAY.list.length){stopPlay();return}
+ var it=PLAY.list[PLAY.i];
+ document.querySelectorAll(".ay.cur").forEach(function(e){e.classList.remove("cur")});
+ if(it.el){it.el.classList.add("cur");it.el.scrollIntoView({block:"center"})}
+ var a=audioEl();a.playbackRate=SPEED;
+ a.onended=function(){PLAY.i++;setTimeout(playNext,250)};
+ a.onerror=function(){note(T("audioMissing"));PLAY.i++;setTimeout(playNext,200)};
+ a.src=ayahUrl(it.s,it.v);
+ var pr=a.play();if(pr&&pr.catch)pr.catch(function(){note(T("audioMissing"));PLAY.i++;setTimeout(playNext,200)})}
+function playVerses(items){if(!items.length)return;PLAY.list=items;PLAY.i=0;PLAY.on=true;
+ var b=$("qread");if(b)b.textContent=T("stopT");playNext()}
+function verseItems(){return [].slice.call(document.querySelectorAll("#qbody .ay")).filter(function(el){return el.dataset.s&&el.dataset.v}).map(function(el){return {s:el.dataset.s,v:el.dataset.v,el:el}})}
+function speak(text,l){if(!("speechSynthesis" in window)||!text)return;
+ var r=voiceFor(SPK_LANG[l]||"fr-FR");if(!r){note(T("nospk"));return}
+ var u=new SpeechSynthesisUtterance(String(text));u.lang=r.lang;u.rate=SPEED;if(r.voice){try{u.voice=r.voice}catch(e){}}
+ try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){note(T("nospk"))}}
+$("qspk").onclick=function(){var parts=[$("q").textContent];[].forEach.call(document.querySelectorAll("#opts .opt"),function(x){parts.push(x.getAttribute("data-a"))});speak(parts.join(". "),lang)};
+function tErr(e){var m=(e&&e.message)||"";if(m==="tier_required")return T("tournLocked");if(m==="tournament_closed")return T("tournClosed");if(m==="finished"||m==="already_joined")return T("tournDone");if(m==="not_enough_points")return T("nopts");return T("neterr")}
+var MB_ROOM=null;
+function mbErr(e){var m=(e&&e.message)||"";var M={tier_required:T("tournLocked"),already_in_room:T("mbAlready"),room_not_found:T("mbRoomNotFound"),room_closed:T("mbClosed"),already_joined:T("mbJoined"),room_full:T("mbFull"),bad_size:T("neterr")};return M[m]||T("neterr")}
+var DEF=null;
+function defErr(e){var m=(e&&e.message)||"";var M={tier_required:T("tournLocked"),already_in_defi:T("defiAlready"),not_enough_points:T("defiNoPoints"),defi_not_found:T("defiNotFound"),defi_closed:T("defiClosed"),already_joined:T("mbJoined"),defi_full:T("defiFull"),not_enough_players:T("defiMin"),only_creator:T("defiOnlyCreator"),bad_stake:T("defiBadStake")};return M[m]||T("neterr")}
+function renderDefi(st){var box=$("mbstat");box.innerHTML="";var d=st&&st.defi;DEF=st;
+ $("dcreate").classList.toggle("hide",!!d);$("djoinwrap").classList.toggle("hide",!!d);
+ $("dstart").classList.add("hide");$("dinvite").classList.add("hide");$("mbgo").classList.add("hide");
+ if(!d){rows($("tlb"),[]);return}
+ rows(box,[[T("defiCode"),d.code],[T("defiStake2"),d.stake+" pts"],[T("defiPot"),d.pot+" pts"],[T("mbStatus"),d.status]]);
+ if(d.status==="waiting"){$("dinvite").classList.remove("hide");
+  if(d.creator_me&&(st.players||[]).length>=2)$("dstart").classList.remove("hide");
+  var m=document.createElement("p");m.className="mut";m.textContent=T("defiWait");box.appendChild(m)}
+ if(d.status==="playing"&&!st.my_finished)$("mbgo").classList.remove("hide");
+ rows($("tlb"),(st.players||[]).map(function(x,i){return [(i+1)+". "+(x.avatar||"👤")+" "+x.nick,"⭐ "+x.score+(x.finished?"":" …")]}))}
+function loadDefi(){return rpc("defi_status").then(function(st){renderDefi(st);return st}).catch(function(e){$("tmsg").textContent=defErr(e)})}
+function renderTourn(){if(!ME)return;$("tmsg").textContent="";
+ var locked=!(ME.tier==="mid"||ME.tier==="prem"||ME.tier==="sup");
+ if(locked){$("mbstat").innerHTML="";var d=document.createElement("p");d.textContent=T("tournLocked");$("mbstat").appendChild(d);
+  ["dcreate","djoinwrap","dstart","dinvite","mbgo"].forEach(function(id){$(id).classList.add("hide")});rows($("tlb"),[]);return}
+ loadDefi()}
+function tFinish(r){TMODE=false;$("emo").textContent="🏅";$("etitle").textContent=T("tournDone");
+ $("emsg").textContent=T("tournScore")+" : "+r.score+"/20";$("again").classList.add("hide");show("end")}
+$("dmake").onclick=function(){var v=parseInt($("dstake").value,10);$("tmsg").textContent="";
+ rpc("defi_create",{p_stake:v}).then(loadDefi).catch(function(e){$("tmsg").textContent=defErr(e)})};
+$("djoin").onclick=function(){var c=($("dcode").value||"").trim().toUpperCase();if(!c)return;$("tmsg").textContent="";
+ rpc("defi_join",{p_code:c}).then(loadDefi).catch(function(e){$("tmsg").textContent=defErr(e)})};
+$("dstart").onclick=function(){if(!DEF||!DEF.defi)return;$("tmsg").textContent="";
+ rpc("defi_start",{p_defi:DEF.defi.id}).then(loadDefi).catch(function(e){$("tmsg").textContent=defErr(e)})};
+$("dinvite").onclick=function(){if(!DEF||!DEF.defi)return;var t="Rejoins mon défi Ilm Quiz ! Code : "+DEF.defi.code;
+ if(navigator.share){navigator.share({text:t+" "+location.href}).catch(function(){})}
+ else{try{navigator.clipboard.writeText(t)}catch(e){}$("tmsg").textContent=T("copied")}};
+function mbPlay(){TMODE=true;$("tmsg").textContent="";
+ rpc("defi_status").then(function(st){if(!st.defi||st.defi.status!=="playing"||st.my_finished)throw new Error("not_ready");show("game");return nextQ()})
+  .catch(function(e){TMODE=false;$("tmsg").textContent=(e&&e.message==="not_ready")?T("defiMin"):defErr(e);show("tourn")})}
+$("mbgo").onclick=mbPlay;
+$("tback").onclick=function(){show("home")};
+$("gtourn").onclick=function(){show("tourn")};
+
+var READING=false;
+$("mbgo").onclick=mbPlay;
+$("tback").onclick=function(){show("home")};
+$("gtourn").onclick=function(){show("tourn")};
+function readSurah(){if(!QURAN_AUDIO){var t=[].slice.call(document.querySelectorAll("#qbody .ay")).map(function(el){return el.textContent}).join(" ");speak(t,"ar");return}
+ if(PLAY.on){stopPlay();return}
+ var items=verseItems();if(!items.length){note(T("audioErr"));return}
+ playVerses(items)}
+
+$("qread").onclick=function(){if(!PLAY.on){rpc("log_activity",{p_kind:"reading"}).catch(function(){})}readSurah()};
+
+var DLG_YES=null;
+function askDlg(key,fn){$("dlgq").textContent=T(key);DLG_YES=fn;$("dlg").style.display="flex"}
+$("dlgyes").onclick=function(){$("dlg").style.display="none";var f=DLG_YES;DLG_YES=null;if(f)f()};
+$("dlgno").onclick=function(){$("dlg").style.display="none";DLG_YES=null};
+function askExit(){askDlg("exitq",function(){try{window.close()}catch(e){}$("hmsg").textContent=T("exitclose");show("home")})}
+function goBack(){if(CUR==="game"){askDlg("gamequit",function(){TMODE=false;show("home")})}else if(CUR==="reg"||CUR==="setup"||CUR==="home"){askExit()}else{show("home")}}
+$("bk").onclick=goBack;
+history.pushState({ilm:1},"");
+window.addEventListener("popstate",function(){if(CUR==="game"){askDlg("gamequit",function(){TMODE=false;show("home")})}else if(CUR==="reg"||CUR==="setup"||CUR==="home"){askExit()}else{show("home")}history.pushState({ilm:1},"")});
+
+function notifOn(){if(window.IlmAndroid&&IlmAndroid.notifEnabled){try{return !!IlmAndroid.notifEnabled()}catch(e){return false}}return ("Notification" in window)&&Notification.permission==="granted"}
+function localNotify(body){if(!notifOn())return;var t="Ilm Quiz";
+ if(window.IlmAndroid&&IlmAndroid.notify){try{IlmAndroid.notify(t,body)}catch(e){}return}
+ if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){reg.showNotification(t,{body:body,icon:"icon-192.png",badge:"icon-192.png"})}).catch(function(){try{new Notification(t,{body:body})}catch(e){}})}
+ else{try{new Notification(t,{body:body})}catch(e){}}}
+function renderNotifBtn(){var b=$("notifbtn");if(!b)return;
+ if(window.IlmAndroid){if(!IlmAndroid.notifEnabled){b.disabled=true;b.textContent=T("notifupd");return}var on=notifOn();b.disabled=on;b.textContent=on?T("notifdone"):T("notifon");return}
+ if(!("Notification" in window)){b.textContent=T("notifunsup");b.disabled=true;return}
+ var pm=Notification.permission;b.disabled=(pm==="granted");b.textContent=pm==="granted"?T("notifdone"):(pm==="denied"?T("notifno"):T("notifon"))}
+function askNotif(){
+ if(window.IlmAndroid&&IlmAndroid.askNotif){try{IlmAndroid.askNotif()}catch(e){}setTimeout(renderNotifBtn,1500);setTimeout(renderNotifBtn,4000);return}
+ if(!("Notification" in window)){renderNotifBtn();return}
+ Notification.requestPermission().then(function(pm){renderNotifBtn();if(pm==="granted")localNotify(T("notifok"))}).catch(function(){renderNotifBtn()})}
+$("notifbtn").onclick=askNotif;
+function checkTourNotif(){if(!ME||!(ME.tier==="prem"||ME.tier==="sup")||!notifOn())return;
+ var k="ilm_tn_"+new Date().toISOString().slice(0,10);try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(e){}
+ rpc("defi_status").then(function(st){if(!st.defi)localNotify(T("notifTourn"))}).catch(function(){})}
+
+function avEl(el,x){if(x&&x.photo){var im=document.createElement("img");im.src=x.photo;im.alt="";im.style.cssText="width:100%;height:100%;border-radius:50%;object-fit:cover";el.appendChild(im)}else{el.appendChild(document.createTextNode((x&&x.avatar)||"👤"))}}
+function savePhoto(d){rpc("set_photo",{p_photo:d}).then(function(){return refreshMe()}).then(function(){renderProf();loadLb()}).catch(function(){$("notifbtn").textContent=T("neterr")})}
+$("pfile").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var url=URL.createObjectURL(f);var im=new Image();
+ im.onload=function(){var S=160,c=document.createElement("canvas");c.width=S;c.height=S;var ctx=c.getContext("2d");var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;ctx.drawImage(im,sx,sy,m,m,0,0,S,S);URL.revokeObjectURL(url);savePhoto(c.toDataURL("image/jpeg",0.8))};
+ im.onerror=function(){URL.revokeObjectURL(url)};im.src=url;this.value=""};
+$("prm").onclick=function(){rpc("set_photo",{p_photo:""}).then(function(){return refreshMe()}).then(function(){renderProf();loadLb()}).catch(function(){})};
+
+var SUPPORT_EMAIL="adamouasmn@gmail.com";
+function renderHelp(){var box=$("faq");box.innerHTML="";
+ for(var i=1;i<=7;i++){var d=document.createElement("div");d.className="rules";d.style.margin="8px 0";var q=document.createElement("b");q.textContent=T("q"+i);var r=document.createElement("p");r.className="mut";r.textContent=T("a"+i);d.appendChild(q);d.appendChild(r);box.appendChild(d)}
+ $("hcontact").classList.toggle("hide",!SUPPORT_EMAIL);
+ $("hmsg2").textContent=SUPPORT_EMAIL?"":T("helpnocontact")}
+$("helpbtn").onclick=function(){show("help")};
+$("hback").onclick=function(){show("prof")};
+$("hcontact").onclick=function(){if(SUPPORT_EMAIL)location.href="mailto:"+SUPPORT_EMAIL+"?subject=Ilm%20Quiz"};
+
+var fh=$("fhelp"),fdrag=null,fmoved=false;
+function placeFh(){try{var pos=JSON.parse(localStorage.getItem("ilm_fh")||"null");if(pos){fh.style.left=pos.x+"px";fh.style.top=pos.y+"px";fh.style.right="auto";fh.style.bottom="auto"}}catch(e){}}
+fh.onpointerdown=function(e){var r=fh.getBoundingClientRect();fdrag={dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY};fmoved=false;try{fh.setPointerCapture(e.pointerId)}catch(err){}};
+fh.onpointermove=function(e){if(!fdrag)return;if(Math.abs(e.clientX-fdrag.sx)+Math.abs(e.clientY-fdrag.sy)>6)fmoved=true;if(!fmoved)return;
+ var x=Math.max(0,Math.min(window.innerWidth-54,e.clientX-fdrag.dx)),y=Math.max(0,Math.min(window.innerHeight-54,e.clientY-fdrag.dy));
+ fh.style.left=x+"px";fh.style.top=y+"px";fh.style.right="auto";fh.style.bottom="auto"};
+fh.onpointerup=function(){if(!fdrag)return;var was=fmoved;fdrag=null;
+ if(was){try{localStorage.setItem("ilm_fh",JSON.stringify({x:parseInt(fh.style.left,10),y:parseInt(fh.style.top,10)}))}catch(er){}}
+ else{show("help")}};
+fh.onpointercancel=function(){fdrag=null};
+placeFh();
+
+function renderVoices(){var box=$("voices");box.innerHTML="";
+ var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+ if(!("speechSynthesis" in window)){var n=document.createElement("p");n.textContent="Synthèse vocale non disponible sur ce navigateur.";box.appendChild(n);return}
+ if(!vs.length){var e=document.createElement("p");e.textContent="Aucune voix trouvée. Attends quelques secondes et rouvre cette page.";box.appendChild(e);return}
+ vs.forEach(function(v){var d=document.createElement("div");d.className="tx";d.innerHTML="<span></span><span></span>";d.children[0].textContent=v.lang;d.children[1].textContent=v.name;box.appendChild(d)});
+ var ar=vs.filter(function(v){return v.lang.toLowerCase().indexOf("ar")===0});
+ $("vmsg").textContent=ar.length?"Voix arabe trouvée : "+ar.length+".":"Aucune voix arabe installée sur ce téléphone."}
+$("vtest").onclick=function(){
+ if(!("speechSynthesis" in window)){$("vmsg").textContent="Synthèse vocale non disponible.";return}
+ var r=voiceFor("ar-SA");
+ if(!r){$("vmsg").textContent="Aucune voix arabe installée sur ce téléphone.";return}
+ var u=new SpeechSynthesisUtterance("بسم الله الرحمن الرحيم");u.lang=r.lang;
+ if(r.voice){try{u.voice=r.voice}catch(e){}}
+ u.onend=function(){$("vmsg").textContent="Lecture terminée."};
+ u.onerror=function(){$("vmsg").textContent="La lecture a échoué sur ce téléphone."};
+ speechSynthesis.cancel();speechSynthesis.speak(u);$("vmsg").textContent="Lecture en cours…"};
+/* Envoie les points au widget Android (uniquement quand le site est ouvert dans l'APK). */
+var WLVL=null,WSTREAK=0;
+function syncWidget(){try{if(window.IlmAndroid&&ME&&ME.nick){IlmAndroid.setPoints(parseInt(ME.points,10)||0,String(ME.tier||""),String(ME.nick||""));
+ if(IlmAndroid.setDetails&&WLVL){IlmAndroid.setDetails(parseInt(WLVL.level,10)||1,parseInt(WLVL.xp,10)||0,parseInt(WLVL.next_xp,10)||100,parseInt(WSTREAK,10)||0)}}}catch(e){}}
+
+var STATS=null;
+var CHAL=[{fr:"Réussir 5 bonnes réponses dans une partie",en:"Get 5 correct answers in one game",ar:"الإجابة الصحيحة عن 5 أسئلة في لعبة",ha:"Samun amsoshi 5 daidai a wasa ɗaya"},{fr:"Lire le Coran aujourd’hui (🎙️)",en:"Read the Quran today (🎙️)",ar:"اقرأ القرآن اليوم (🎙️)",ha:"Karanta Alƙur’ani yau (🎙️)"},{fr:"Mémoriser un verset aujourd’hui (🧠)",en:"Memorize a verse today (🧠)",ar:"احفظ آية اليوم (🧠)",ha:"Haddace ayar yau (🧠)"}];
+function chalIdx(){return Math.floor(Date.now()/86400000)%3}
+function chalText(){var c=CHAL[chalIdx()];return c[lang]||c.fr}
+function loadStats(){return rpc("my_stats").then(function(st){STATS=st;WSTREAK=st.streak||0;syncWidget();renderStats();return st}).catch(function(){})}
+function renderStats(){if(!STATS)return;
+ var h=$("hchal");
+ if(h&&ME){h.innerHTML="";
+  var p=document.createElement("p");p.textContent="🔥 "+STATS.streak+" "+T("streakTxt");h.appendChild(p);
+  var q=document.createElement("b");q.textContent="🎯 "+T("chalTitle")+" : "+chalText();h.appendChild(q);
+  var bt=document.createElement("button");bt.className="alt";bt.id="chalbtn";bt.style.marginTop="8px";
+  bt.textContent=STATS.challenge_claimed?T("chalDoneTxt"):T("chalBtn");
+  bt.disabled=!!STATS.challenge_claimed||!STATS.challenge_ok[String(chalIdx())];
+  bt.onclick=claimChal;h.appendChild(bt)}
+ var bd=$("badges");
+ if(bd){bd.innerHTML="";
+  [["first","b_first"],["perfect","b_perfect"],["determined","b_determined"],["gentle","b_gentle"],["memo","b_memo"]].forEach(function(x){
+   var d=document.createElement("div");d.className="tx";var on=STATS.badges[x[0]];
+   d.innerHTML="<span></span><span></span>";d.children[0].textContent=(on?"🏅 ":"🔒 ")+T(x[1]);d.children[1].textContent=on?"✓":"";bd.appendChild(d)})}}
+function claimChal(){rpc("claim_challenge",{p_idx:chalIdx()}).then(function(){return refreshMe()}).then(function(){return loadStats()}).then(function(){renderHome();$("hmsg").textContent=T("chalOk")})
+ .catch(function(e){$("hmsg").textContent=(e&&e.message==="not_done")?T("chalNot"):T("neterr")})}
+/* Mode memorisation : ecouter, reciter, tester */
+var MEMO={els:[],norm:[],i:0,r:null};
+
+function allWords(){return [].slice.call(document.querySelectorAll("#qbody .w"))}
+function showAllWords(){allWords().forEach(function(e){e.classList.remove("hid")})}
+function hideAllWords(){allWords().forEach(function(e){e.classList.remove("ok","bad");e.classList.add("hid")})}
+function memoStop(){if(MEMO.r){try{MEMO.r.stop()}catch(e){}}MEMO.r=null;var b=$("mRecite");if(b)b.textContent=T("memoRecite")}
+function memoOpen(){var el=document.querySelector("#qbody .ay.cur")||document.querySelector("#qbody .ay");
+ if(!el){note(T("memoNone"));return}
+ MEMO.els=[].slice.call(el.querySelectorAll(".w"));MEMO.norm=MEMO.els.map(function(w){return recNorm(w.textContent)});
+ showAllWords();MEMO.els.forEach(function(w){w.classList.remove("ok","bad")});
+ $("memopanel").classList.remove("hide");$("mstat").textContent=T("memoStart")}
+function memoListen(){if(!MEMO.els.length)return;if(!QURAN_AUDIO){speak(MEMO.els.map(function(w){return w.textContent}).join(" "),"ar");return}var el=MEMO.els[0]&&MEMO.els[0].closest?MEMO.els[0].closest(".ay"):null;if(!el||!el.dataset.s){note(T("audioMissing"));return}stopPlay();playVerses([{s:el.dataset.s,v:el.dataset.v,el:el}])}
+function memoRecite(){if(MEMO.r){memoStop();return}
+ if(!MEMO.els.length)return;
+ if(!SRC){$("mstat").textContent=T("recnosup");return}
+ MEMO.i=0;MEMO.els.forEach(function(w){w.classList.remove("ok","bad")});
+ var r=new SRC();r.lang="ar-SA";r.continuous=true;r.interimResults=false;
+ r.onresult=function(ev){var res=ev.results[ev.results.length-1];if(res&&res[0])memoHandle(res[0].transcript)};
+ r.onend=function(){if(MEMO.r===r){try{r.start()}catch(e){memoStop()}}};
+ r.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("mstat").textContent=T("recdenied");memoStop()}};
+ MEMO.r=r;
+ try{r.start();$("mRecite").textContent="⏹";$("mstat").textContent=T("recgo")}catch(e){memoStop();$("mstat").textContent=T("recnosup")}}
+function memoHandle(txt){var toks=String(txt||"").split(/\s+/).map(recNorm).filter(Boolean);
+ var r=recStep(MEMO.norm,MEMO.i,toks);MEMO.i=r.i;
+ MEMO.els.forEach(function(e,k){e.classList.remove("ok","bad");if(k<MEMO.i)e.classList.add("ok");else if(k===r.bad)e.classList.add("bad")});
+ if(r.done){memoStop();showAllWords();
+  $("mstat").textContent=T("memoOk");rpc("log_activity",{p_kind:"memo"}).then(function(){return loadStats()}).catch(function(){});return}
+ $("mstat").textContent=r.bad>=0?T("recretry"):T("recgo")}
+function memoTest(){memoStop();hideAllWords();
+ $("mstat").textContent=T("memoTestTxt");memoRecite()}
+function memoClose(){memoStop();showAllWords();$("memopanel").classList.add("hide")}
+$("qmemo").onclick=memoOpen;$("mEcoute").onclick=memoListen;$("mRecite").onclick=memoRecite;$("mTest").onclick=memoTest;$("mClose").onclick=memoClose;
+
+function renderLevel(st){var box=$("lvlbox");if(!box||!st)return;box.innerHTML="";
+ var h=document.createElement("b");h.textContent="🏆 "+T("lvlT")+" "+st.level;box.appendChild(h);
+ var p=document.createElement("p");p.className="mut";p.textContent=st.xp+" / "+st.next_xp+" "+T("lvlXp");box.appendChild(p);
+ var bar=document.createElement("div");bar.style.cssText="height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px";
+ var f=document.createElement("div");var base=(st.level-1)*(st.level-1)*100,span=st.next_xp-base;
+ f.style.cssText="height:100%;background:var(--acc);width:"+Math.max(0,Math.min(100,Math.round((st.xp-base)*100/span)))+"%";bar.appendChild(f);box.appendChild(bar);
+ var g=document.createElement("p");g.className="mut";g.textContent=T("lvlGifts")+" :";box.appendChild(g);
+ var got=st.gifts||[];
+ for(var L=2;L<=Math.max(st.level,4);L++){var d=document.createElement("div");d.className="tx";d.innerHTML="<span></span><span></span>";
+  d.children[0].textContent=T("lvlGift")+" "+L+" (+"+(10*L)+" pts)";d.children[1].textContent=got.indexOf(L)>-1?"✓":"🔒";box.appendChild(d)}}
+function loadLevel(){return rpc("level_status").then(function(st){WLVL=st;syncWidget();if(st.gift_now>0){$("notifbtn").textContent=T("lvlNew")+" +"+st.gift_now;refreshMe().then(function(){renderProf();renderHome()})}renderLevel(st)}).catch(function(){})}
+
+/* Préférences de lecture (voix et vitesse), gardées sur le téléphone */
+var SPEED=1,VOICE_PREF="";
+try{SPEED=parseFloat(localStorage.getItem("ilm_speed"))||1;VOICE_PREF=localStorage.getItem("ilm_voice")||""}catch(e){}
+function voiceByName(n){var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];return vs.find(function(v){return v.name===n})||null}
+function arVoices(){var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];return vs.filter(function(v){return v.lang.toLowerCase().indexOf("ar")===0})}
+function renderVoiceSettings(){
+ var box=$("spd");if(!box)return;box.innerHTML="";
+ [0.25,0.5,0.75,1,1.25,1.5,1.75].forEach(function(x){var b=document.createElement("button");b.className="alt";b.style.width="auto";b.style.padding="6px 10px";b.style.margin="0";
+  b.textContent=(x+"x").replace(".",",");if(Math.abs(x-SPEED)<0.001){b.style.background="var(--acc)";b.style.color="var(--accink)"}
+  b.onclick=function(){SPEED=x;try{localStorage.setItem("ilm_speed",String(x))}catch(e){}renderVoiceSettings()};box.appendChild(b)})}
+if(window.speechSynthesis){speechSynthesis.addEventListener("voiceschanged",function(){renderVoiceSettings()})}
+
+var DUA=[
+{ar:"بِسْمِ اللهِ",fr:"Au nom d’Allah.",cat:"Avant de manger"},
+{ar:"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ",fr:"Louange à Allah qui m’a nourri de ceci et me l’a accordé sans que je n’y sois pour rien.",cat:"Après avoir mangé"},
+{ar:"بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ",fr:"Au nom d’Allah, je me remets à Allah ; il n’y a de force ni de puissance qu’en Allah.",cat:"En sortant de la maison"},
+{ar:"سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ",fr:"Gloire à Celui qui a mis ceci à notre service ; nous n’en étions pas capables, et c’est vers notre Seigneur que nous retournerons.",cat:"En voyage"},
+{ar:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",fr:"C’est en Ton nom, ô Allah, que je meurs et que je vis.",cat:"Avant de dormir"},
+{ar:"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",fr:"Louange à Allah qui nous a redonné la vie après nous avoir fait mourir, et c’est vers Lui que se fera la résurrection.",cat:"Au réveil"},
+{ar:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ",fr:"Ô Allah, je me réfugie auprès de Toi contre le souci et la tristesse, l’incapacité et la paresse, l’avarice et la lâcheté, le poids des dettes et la domination des hommes.",cat:"En cas d’angoisse"},
+{ar:"اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",fr:"Ô Allah, ouvre-moi les portes de Ta miséricorde.",cat:"En entrant à la mosquée"},
+{ar:"غُفْرَانَكَ",fr:"Je Te demande pardon.",cat:"En sortant des toilettes"},
+{ar:"رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",fr:"Seigneur, fais-leur miséricorde comme ils m’ont élevé tout petit.",cat:"Pour les parents"},
+{ar:"رَبِّ زِدْنِي عِلْمًا",fr:"Seigneur, accrois mon savoir.",cat:"Pour la science"},
+{ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",fr:"Seigneur, accorde-nous ce qui est bien ici-bas et dans l’au-delà, et protège-nous du châtiment du Feu.",cat:"Du’a générale"},
+{ar:"اللَّهُمَّ صَيِّبًا نَافِعًا",fr:"Ô Allah, fais que ce soit une pluie bienfaisante.",cat:"Pendant la pluie"},
+{ar:"أَسْتَغْفِرُ اللَّهَ",fr:"Je demande pardon à Allah.",cat:"Istighfar"},
+{ar:"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",fr:"Il n’y a de divinité qu’Allah, Unique, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.",cat:"Tahlil"}
+];
+var ALPHA=[
+{l:"ا",n:"Alif",w:"أَسَد",f:"lion"},{l:"ب",n:"Ba",w:"بَيْت",f:"maison"},{l:"ت",n:"Ta",w:"تُفَّاح",f:"pomme"},{l:"ث",n:"Tha",w:"ثَعْلَب",f:"renard"},
+{l:"ج",n:"Jim",w:"جَمَل",f:"chameau"},{l:"ح",n:"Ha",w:"حُوت",f:"poisson"},{l:"خ",n:"Kha",w:"خَيْمَة",f:"tente"},{l:"د",n:"Dal",w:"دَجَاجَة",f:"poule"},
+{l:"ذ",n:"Dhal",w:"ذِئْب",f:"loup"},{l:"ر",n:"Ra",w:"رَأْس",f:"tête"},{l:"ز",n:"Zay",w:"زَهْرَة",f:"fleur"},{l:"س",n:"Sin",w:"سَمَكَة",f:"poisson"},
+{l:"ش",n:"Shin",w:"شَمْس",f:"soleil"},{l:"ص",n:"Sad",w:"صَقْر",f:"faucon"},{l:"ض",n:"Dad",w:"ضَوْء",f:"lumière"},{l:"ط",n:"Ta",w:"طَائِرَة",f:"avion"},
+{l:"ظ",n:"Dha",w:"ظَبْي",f:"gazelle"},{l:"ع",n:"Ayn",w:"عَيْن",f:"œil"},{l:"غ",n:"Ghayn",w:"غَيْمَة",f:"nuage"},{l:"ف",n:"Fa",w:"فِيل",f:"éléphant"},
+{l:"ق",n:"Qaf",w:"قَمَر",f:"lune"},{l:"ك",n:"Kaf",w:"كِتَاب",f:"livre"},{l:"ل",n:"Lam",w:"لَيْمُون",f:"citron"},{l:"م",n:"Mim",w:"مَاء",f:"eau"},
+{l:"ن",n:"Nun",w:"نَجْم",f:"étoile"},{l:"ه",n:"Ha",w:"هِلَال",f:"croissant"},{l:"و",n:"Waw",w:"وَرْدَة",f:"rose"},{l:"ي",n:"Ya",w:"يَد",f:"main"}
+];
+/* Sons : fichiers audio enregistrés (alpha-01.mp3 … alpha-28.mp3, dua-01.mp3 …).
+   Si un fichier manque, la voix du téléphone est utilisée. */
+function pad2(n){return (n<10?"0":"")+n}
+function playFile(url,fallbackText){
+ var a=new Audio(url);
+ a.onerror=function(){note(T("audioMissing"))};
+ var pr=a.play();if(pr&&pr.catch)pr.catch(function(){note(T("audioMissing"))})}
+function renderDua(){var box=$("duaBox");box.innerHTML="";
+ DUA.forEach(function(d,i){var c=document.createElement("div");c.className="rules";c.style.margin="10px 0";
+  var k=document.createElement("p");k.className="mut";k.style.margin="0 0 6px";k.style.fontSize=".85rem";k.textContent=d.cat;c.appendChild(k);
+  var ar=document.createElement("p");ar.style.fontSize="1.35rem";ar.style.lineHeight="2.1";ar.style.direction="rtl";ar.style.textAlign="right";ar.style.margin="0 0 6px";ar.textContent=d.ar;c.appendChild(ar);
+  var fr=document.createElement("p");fr.className="mut";fr.style.margin="0 0 8px";fr.textContent=d.fr;c.appendChild(fr);
+  var bt=document.createElement("button");bt.className="alt";bt.style.width="auto";bt.style.padding="6px 12px";bt.style.margin="0";bt.textContent="🔊 Écouter";
+  bt.onclick=function(){playFile("dua-"+pad2(i+1)+".mp3",d.ar)};c.appendChild(bt);box.appendChild(c)})}
+function renderAlpha(){var box=$("alphaBox");box.innerHTML="";
+ var g=document.createElement("div");g.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0";
+ ALPHA.forEach(function(a,i){var t=document.createElement("button");t.className="alt";t.style.cssText="padding:10px 4px;margin:0;line-height:1.4";
+  var big=document.createElement("div");big.textContent=a.l;big.style.fontSize="1.9rem";t.appendChild(big);
+  var small=document.createElement("div");small.textContent=a.n;small.style.fontSize=".7rem";small.className="mut";t.appendChild(small);
+  t.onclick=function(){$("alphaInfo").textContent=a.l+" — "+a.n+" : "+a.w+" ("+a.f+")";playFile("alpha-"+pad2(i+1)+".mp3",a.l)};
+  g.appendChild(t)});
+ box.appendChild(g);var info=document.createElement("p");info.id="alphaInfo";info.style.fontWeight="700";info.style.textAlign="center";box.appendChild(info)}
+function showDuaTab(which){var a=which==="dua";$("duaBox").classList.toggle("hide",!a);$("alphaBox").classList.toggle("hide",a);
+ $("duaTabA").className=a?"main":"alt";$("duaTabB").className=a?"alt":"main"}
+$("tdu").onclick=function(){show("dua")};
+$("duaTabA").onclick=function(){showDuaTab("dua")};
+$("duaTabB").onclick=function(){showDuaTab("alpha")};
+function setLang(l){lang=l;try{localStorage.setItem("ilm_lang",l)}catch(e){}
+ document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=T(e.getAttribute("data-i"))});
+ document.querySelectorAll("[data-ph]").forEach(function(e){e.placeholder=T(e.getAttribute("data-ph"))});
+ $("lsel").value=l;$("lsel2").value=l;$("qfilter").placeholder=T("find");$("rinv").placeholder=T("invite");$("nick").placeholder=T("nickph");
+ if(ME){renderHome();renderProf();if(!$("board").classList.contains("hide"))loadLb()}}
+$("lsel").onchange=function(){setLang(this.value)};$("lsel2").onchange=function(){setLang(this.value);if(ME&&ME.nick)rpc("set_profile",{p_nick:ME.nick,p_avatar:ME.avatar||AV[0],p_lang:lang}).catch(function(){})};
+
+function handleHash(){var h=location.hash||"";if(h.indexOf("access_token=")<0)return;var q=new URLSearchParams(h.slice(1));var at=q.get("access_token");if(!at)return;
+ saveSes({access_token:at,refresh_token:q.get("refresh_token")||"",expires_at:Math.floor(Date.now()/1000)+(+q.get("expires_in")||3600)});
+ history.replaceState(null,"",location.pathname+location.search)}
+function afterLogin(){return refreshMe().then(function(){route()})}
+$("esign").onclick=function(){var e=($("eml").value||"").trim(),pw=$("pwd").value||"";$("emsg").textContent="";
+ if(e.indexOf("@")<1){$("emsg").textContent=T("emailerr");return}
+ if(pw.length<6){$("emsg").textContent=T("pwdshort");return}
+ authPost("/signup",{email:e,password:pw}).then(function(j){
+  if(j&&j.access_token){saveSes(toSes(j));return afterLogin()}
+  $("emsg").textContent=T("mailsent")}).catch(function(err){$("emsg").textContent=T("loginerr")+" ["+((err&&err.message)||"")+"]"})};
+$("elog").onclick=function(){var e=($("eml").value||"").trim(),pw=$("pwd").value||"";$("emsg").textContent="";
+ if(e.indexOf("@")<1){$("emsg").textContent=T("emailerr");return}
+ authPost("/token?grant_type=password",{email:e,password:pw}).then(function(j){saveSes(toSes(j));return afterLogin()})
+  .catch(function(err){$("emsg").textContent=T("loginerr")+" ["+((err&&err.message)||"")+"]"})};
+$("ggl").onclick=function(){location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.href.split("#")[0])};
+handleHash();loadSes();setLang(lang);
+if(SES){refreshMe().then(route).catch(function(e){if(e&&(e.status===401||e.status===403||e.message==="no_session"||/jwt|token/i.test(e.message||"")))saveSes(null);show("reg");if(SES)$("rerr").textContent=T("neterr")})}else show("reg");
+checkUpd();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body>
+</html>
